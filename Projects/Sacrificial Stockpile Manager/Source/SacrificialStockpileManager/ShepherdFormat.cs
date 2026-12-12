@@ -339,3 +339,173 @@ internal sealed class ShepherdPanel
 		return a != major ? a > major : b != minor ? b > minor : c >= patch;
 	}
 }
+
+/// <summary>
+/// What a block's name says to a SHEPHERD script: its bracket tags (INTEGRATION.md A1, A3, A4). From 1.0.71 any tag
+/// can end in .N to pick screen N of its block (counted from 0), and from 1.0.76 a reserve tag can carry a page,
+/// /N above 0, before the screen ([SHEPHERD-RESERVE:Ammo/2.1]). On a block with an inventory both are ignored, so
+/// such a tag keeps its meaning. [SHEPHERD-LIGHT] (a status light) is no panel of its own: "Status [SHEPHERD]
+/// [SHEPHERD-LIGHT]" is still the status panel, with the same text.
+/// </summary>
+internal sealed class ShepherdTag
+{
+	public const string Keyword = "SHEPHERD";
+
+	/// <summary>[SHEPHERD] or [SHEPHERD.N]: the status screen.</summary>
+	public bool Status;
+
+	/// <summary>The screen of the first status tag: SHEPHERD draws one status panel per block.</summary>
+	public int StatusScreen;
+
+	/// <summary>[SHEPHERD-Off]: the script leaves the block alone.</summary>
+	public bool Off;
+
+	/// <summary>[SHEPHERD-Split]: on a connector, nothing beyond it is managed.</summary>
+	public bool Split;
+
+	public bool Main;
+
+	public bool Coop;
+
+	/// <summary>[SHEPHERD:...] on a block with an inventory: a category container.</summary>
+	public bool Destination;
+
+	/// <summary>[SHEPHERD-RESERVE] or [SHEPHERD-RESERVE:Name]: a reserve-pool container.</summary>
+	public bool Reserve;
+
+	/// <summary>How many SHEPHERD tags the name has: on a block without an inventory, each is a screen SHEPHERD draws.</summary>
+	public int Tags;
+
+	/// <summary>Containers the script fills itself: Stockpile Manager never moves items into or out of them.</summary>
+	public bool Owned => Destination || Reserve;
+
+	/// <summary>The tags in a block name, or null when it has none.</summary>
+	public static ShepherdTag Parse(string name)
+	{
+		if (string.IsNullOrEmpty(name) || name.IndexOf("[" + Keyword, StringComparison.OrdinalIgnoreCase) < 0)
+		{
+			return null;
+		}
+		ShepherdTag tag = null;
+		int i = 0;
+		while (i < name.Length)
+		{
+			int open = name.IndexOf('[', i);
+			if (open < 0)
+			{
+				break;
+			}
+			int close = name.IndexOf(']', open + 1);
+			if (close < 0)
+			{
+				break;
+			}
+			string inner = name.Substring(open + 1, close - open - 1);
+			i = close + 1;
+			if (!inner.StartsWith(Keyword, StringComparison.OrdinalIgnoreCase))
+			{
+				continue;
+			}
+			string rest = inner.Substring(Keyword.Length);
+			// A1/A3/A4: a trailing .N picks the screen (0 included).
+			int screen = 0;
+			if (TrailingNumber(rest, '.', out int dot, out int n))
+			{
+				screen = n;
+				rest = rest.Substring(0, dot);
+			}
+			bool reserve = rest.StartsWith("-RESERVE", StringComparison.OrdinalIgnoreCase);
+			// A4: a reserve tag's /N (above 0) is a page; /0 stays part of the pool name.
+			if (reserve && TrailingNumber(rest, '/', out int slash, out int page) && page > 0)
+			{
+				rest = rest.Substring(0, slash);
+			}
+			tag ??= new ShepherdTag();
+			tag.Tags++;
+			if (rest.Length == 0)
+			{
+				if (!tag.Status)
+				{
+					tag.Status = true;
+					tag.StatusScreen = screen;
+				}
+			}
+			else if (rest[0] == ':')
+			{
+				tag.Destination = true;
+			}
+			else if (rest[0] == '-')
+			{
+				string scope = rest.Substring(1);
+				if (scope.Equals("Off", StringComparison.OrdinalIgnoreCase))
+				{
+					tag.Off = true;
+				}
+				else if (scope.Equals("Split", StringComparison.OrdinalIgnoreCase))
+				{
+					tag.Split = true;
+				}
+				else if (scope.Equals("Main", StringComparison.OrdinalIgnoreCase))
+				{
+					tag.Main = true;
+				}
+				else if (scope.Equals("Coop", StringComparison.OrdinalIgnoreCase))
+				{
+					tag.Coop = true;
+				}
+				else if (reserve && (scope.Length == 7 || scope[7] == ':'))
+				{
+					tag.Reserve = true;
+				}
+			}
+		}
+		return tag;
+	}
+
+	/// <summary>Whether text ends in the separator and digits; the separator's index and the number.</summary>
+	private static bool TrailingNumber(string text, char separator, out int index, out int number)
+	{
+		number = 0;
+		int start = text.Length;
+		while (start > 0 && char.IsDigit(text[start - 1]))
+		{
+			start--;
+		}
+		index = start - 1;
+		return start < text.Length && index >= 0 && text[index] == separator
+			&& int.TryParse(text.Substring(start), NumberStyles.None, CultureInfo.InvariantCulture, out number);
+	}
+}
+
+/// <summary>The category and pool names Export setup to SHEPHERD writes.</summary>
+internal static class ShepherdNames
+{
+	/// <summary>A category name for one item, with its type so items of different types don't share it: Ingot/Iron is IronIngot.</summary>
+	public static string ItemToken(string key)
+	{
+		int slash = key.IndexOf('/');
+		return slash < 0 ? Token(key) : Token(key.Substring(slash + 1)) + Token(key.Substring(0, slash));
+	}
+
+	/// <summary>
+	/// A category or pool name: letters and digits only. A tag ends at the first ], a category list splits at commas, a
+	/// trailing :#N is read as a priority, a trailing .N as a screen and /N as a page (1.0.71, 1.0.76), and a pool
+	/// name is also a Custom Data section header.
+	/// </summary>
+	public static string Token(string name)
+	{
+		string token = new string((name ?? "").Where(char.IsLetterOrDigit).ToArray());
+		return token.Length == 0 ? "Item" : token;
+	}
+
+	/// <summary>The name, or the name with 2, 3... appended (bare digits, never a separator) when it's taken.</summary>
+	public static string Unique(HashSet<string> used, string name)
+	{
+		string candidate = name;
+		for (int i = 2; !used.Add(candidate); i++)
+		{
+			candidate = name + i;
+		}
+		return candidate;
+	}
+}

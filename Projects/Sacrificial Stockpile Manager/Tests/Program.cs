@@ -21,6 +21,8 @@ internal static class Program
 		Settings(fixtures);
 		ReadingRules();
 		Quotas();
+		Tags();
+		ExportNames();
 		Console.WriteLine();
 		Console.WriteLine($"{s_passed} passed, {s_failed} failed");
 		return s_failed == 0 ? 0 : 1;
@@ -139,5 +141,46 @@ internal static class Program
 		Check(config.Quotas.Any(q => q.Item == "Ammo/Missile" && q.Mode == "L" && !q.Auto && q.Pool == "Ship"), "a named pool, with a ; comment cut off");
 		Check(config.Categories.TryGetValue("Ingot/Uranium", out string category) && category == "Fuel", "[Categories] line, prefix stripped");
 		Check(config.AutoQuotas("Component/SteelPlate").Count() == 1 && !config.AutoQuotas("Ammo/Missile").Any(), "quota lines with A");
+	}
+
+	// A1, A3, A4: tags in block names. From 1.0.71 any tag can end in .N (a screen); from 1.0.76 a reserve tag can
+	// carry a page, /N above 0, before the screen. [SHEPHERD-LIGHT] is a status light, never a panel of its own.
+	private static void Tags()
+	{
+		ShepherdTag tag = ShepherdTag.Parse("Cockpit [SHEPHERD.1]");
+		Check(tag != null && tag.Status && tag.StatusScreen == 1, "[SHEPHERD.1]: the status panel, on screen 1");
+		tag = ShepherdTag.Parse("LCD [SHEPHERD]");
+		Check(tag != null && tag.Status && tag.StatusScreen == 0, "[SHEPHERD]: the status panel, on screen 0");
+		tag = ShepherdTag.Parse("Status [SHEPHERD] [SHEPHERD-LIGHT]");
+		Check(tag != null && tag.Status && tag.StatusScreen == 0 && tag.Tags == 2, "Status [SHEPHERD] [SHEPHERD-LIGHT]: still the status panel, screen 0, two screens' worth of tags");
+		tag = ShepherdTag.Parse("Light [SHEPHERD-LIGHT]");
+		Check(tag != null && !tag.Status && !tag.Owned, "[SHEPHERD-LIGHT] alone: not a status panel");
+		tag = ShepherdTag.Parse("PB [SHEPHERD-LOG.1]");
+		Check(tag != null && !tag.Status && !tag.Owned && !tag.Off, "[SHEPHERD-LOG.1]: nothing Stockpile Manager acts on");
+		tag = ShepherdTag.Parse("Cargo [SHEPHERD:Ores.1]");
+		Check(tag != null && tag.Destination && !tag.Status, "[SHEPHERD:Ores.1]: a category container");
+		Check(ShepherdTag.Parse("Cargo [SHEPHERD-RESERVE/2]")?.Reserve == true, "[SHEPHERD-RESERVE/2]: a reserve container (default pool, page 2)");
+		Check(ShepherdTag.Parse("Cargo [SHEPHERD-RESERVE.1]")?.Reserve == true, "[SHEPHERD-RESERVE.1]: a reserve container (screen 1)");
+		Check(ShepherdTag.Parse("Cargo [SHEPHERD-RESERVE:Ammo/2.1]")?.Reserve == true, "[SHEPHERD-RESERVE:Ammo/2.1]: a reserve container");
+		Check(ShepherdTag.Parse("Cargo [SHEPHERD-RESERVE:Ammo/0]")?.Reserve == true, "[SHEPHERD-RESERVE:Ammo/0]: a reserve container (the pool Ammo/0)");
+		Check(ShepherdTag.Parse("Cargo [shepherd-reserve:Ammo]")?.Reserve == true, "keyword and scope in any case");
+		Check(ShepherdTag.Parse("Cargo [SHEPHERD-RESERVED]")?.Reserve != true, "[SHEPHERD-RESERVED] is not a reserve tag");
+		Check(ShepherdTag.Parse("Cargo [SHEPHERD-Off.1]")?.Off == true, "[SHEPHERD-Off.1]: still Off (the screen is ignored on an inventory block)");
+		Check(ShepherdTag.Parse("Assembler [SHEPHERD-Main.0]")?.Main == true, "[SHEPHERD-Main.0]: still Main");
+		tag = ShepherdTag.Parse("PB [SHEPHERD.2] [SHEPHERD.1]");
+		Check(tag != null && tag.StatusScreen == 2, "two status tags: the first one's screen");
+		Check(ShepherdTag.Parse("Cargo [Other]") == null, "no SHEPHERD tag: null");
+	}
+
+	// Export setup to SHEPHERD: category and pool names are letters and digits only, so none ends in :#N, .N or /N.
+	private static void ExportNames()
+	{
+		System.Collections.Generic.HashSet<string> used = new System.Collections.Generic.HashSet<string>();
+		string ammo = ShepherdNames.Unique(used, ShepherdNames.Token("Ammo/2"));
+		string ore = ShepherdNames.Unique(used, ShepherdNames.Token("Ore.1"));
+		string again = ShepherdNames.Unique(used, ShepherdNames.Token("Ammo/2"));
+		Check(ammo == "Ammo2" && ore == "Ore1" && again == "Ammo22", $"block names 'Ammo/2' and 'Ore.1' export as {ammo}, {ore}, {again}");
+		Check(new[] { ammo, ore, again, ShepherdNames.ItemToken("Ingot/Iron"), ShepherdNames.Token("Box [x]:#2, y") }.All(n => n.All(char.IsLetterOrDigit)), "exported names have no / . : # [ ] or ,");
+		Check(ShepherdNames.ItemToken("Ingot/Iron") == "IronIngot", "an item's category name is IronIngot for Ingot/Iron");
 	}
 }

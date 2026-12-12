@@ -15,7 +15,7 @@ namespace SacrificialStockpileManager;
 /// Stockpile Manager's settings say about each block, and quota and category lines in the script's Custom Data.
 /// Only the grid itself (not docked ships) and only blocks the player owns. Each rename and the Custom Data write is
 /// the same request as editing them in the terminal, so the server checks the player's access, and then the script
-/// is run with configReload, as the terminal's Run button would.
+/// is run with configReload, as the terminal's Run button would (only before SHEPHERD 1.0.53, which reads its Custom Data by itself).
 /// </summary>
 internal static class ShepherdExport
 {
@@ -62,6 +62,9 @@ internal static class ShepherdExport
 		public readonly List<string> Notes = new List<string>();
 
 		public string Problem;
+
+		/// <summary>Run configReload after the write: SHEPHERD older than 1.0.53, or no panel to tell the version.</summary>
+		public bool Reload;
 
 		public bool Empty => Renames.Count == 0 && Categories.Count == 0 && Sections.Count == 0;
 	}
@@ -132,7 +135,8 @@ internal static class ShepherdExport
 
 	public static Plan Build(Construct construct, GridRules rules)
 	{
-		Plan plan = new Plan { Block = construct.Shepherd?.Block };
+		// From 1.0.53 SHEPHERD reads Custom Data edits by itself (B4), so configReload is only run for older or unknown versions.
+		Plan plan = new Plan { Block = construct.Shepherd?.Block, Reload = !ShepherdPanel.AtLeast(construct.Shepherd?.Version, 1, 0, 53) };
 		long me = MyAPIGateway.Session?.Player?.IdentityId ?? 0;
 		if (plan.Block == null)
 		{
@@ -172,7 +176,7 @@ internal static class ShepherdExport
 					else
 					{
 						// A single item gets a category of its own, named with its type (IronIngot, not Iron, which the ore would share).
-						string token = ItemToken(accept);
+						string token = ShepherdNames.ItemToken(accept);
 						plan.Categories[accept] = token;
 						plan.SingleItems++;
 						tokens.Add(token);
@@ -194,7 +198,7 @@ internal static class ShepherdExport
 					.Where(l => l.Value != null)
 					.ToList();
 				plan.MaxOnly += lines.Count(l => l.Value.EndsWith("L", StringComparison.Ordinal));
-				string pool = Unique(pools, Token(block.Name));
+				string pool = ShepherdNames.Unique(pools, ShepherdNames.Token(block.Name));
 				Rename(plan, block, $"[SHEPHERD-RESERVE:{pool}]");
 				plan.Sections["Reserve:" + pool] = lines;
 				plan.Reserves++;
@@ -369,33 +373,6 @@ internal static class ShepherdExport
 		return value.ToString("0.##", CultureInfo.InvariantCulture);
 	}
 
-	/// <summary>A category name for one item, with its type so items of different types don't share it: Ingot/Iron is IronIngot.</summary>
-	private static string ItemToken(string key)
-	{
-		int slash = key.IndexOf('/');
-		return slash < 0 ? Token(key) : Token(key.Substring(slash + 1)) + Token(key.Substring(0, slash));
-	}
-
-	/// <summary>
-	/// A category or pool name: letters and digits only. A tag ends at the first ], a category list splits at commas, a
-	/// trailing :#N is read as a priority, and a pool name is also a Custom Data section header.
-	/// </summary>
-	private static string Token(string name)
-	{
-		string token = new string((name ?? "").Where(char.IsLetterOrDigit).ToArray());
-		return token.Length == 0 ? "Item" : token;
-	}
-
-	private static string Unique(HashSet<string> used, string name)
-	{
-		string candidate = name;
-		for (int i = 2; !used.Add(candidate); i++)
-		{
-			candidate = name + i;
-		}
-		return candidate;
-	}
-
 	private static void Rename(Plan plan, LiveBlock block, string tag)
 	{
 		plan.Renames.Add(new KeyValuePair<IMyTerminalBlock, string>(block.Block, block.Name.TrimEnd() + " " + tag));
@@ -412,7 +389,9 @@ internal static class ShepherdExport
 		text.Append($"- {plan.Off} Manual block(s) get [SHEPHERD-Off]\n");
 		text.Append($"- {plan.Assemblers} assembler(s) get [SHEPHERD-Main] or [SHEPHERD-Coop]\n");
 		text.Append($"\nCustom Data of {plan.Block.CustomName}: {plan.QuotaLines} quota line(s) in [Reserve:{QuotaPool}], {plan.Reserves} reserve section(s), {plan.Categories.Count} category line(s). Sections with these names are replaced; everything else stays.\n");
-		text.Append("\nThen it runs the block with configReload, and every job is left to SHEPHERD (the Overview lets you keep some).");
+		text.Append(plan.Reload
+			? "\nThen it runs the block with configReload (only for SHEPHERD older than 1.0.53, which reads its Custom Data by itself), and every job is left to SHEPHERD (the Overview lets you keep some)."
+			: "\nSHEPHERD reads its new Custom Data by itself, and every job is left to it (the Overview lets you keep some).");
 		if (plan.SingleItems > 0)
 		{
 			text.Append($"\n\n{plan.SingleItems} single accepted item(s) get a category of their own: SHEPHERD then sends each only to its own containers (then the catch-all), never to its usual category's containers.");
@@ -437,7 +416,7 @@ internal static class ShepherdExport
 		return text.ToString();
 	}
 
-	/// <summary>Sends the renames and the Custom Data, runs configReload, and hands every job to the script.</summary>
+	/// <summary>Sends the renames and the Custom Data, runs configReload for SHEPHERD before 1.0.53, and hands every job to the script.</summary>
 	public static void Apply(Construct construct, GridRules rules, Plan plan)
 	{
 		foreach (KeyValuePair<IMyTerminalBlock, string> rename in plan.Renames)
@@ -469,8 +448,8 @@ internal static class ShepherdExport
 			}
 			plan.Block.CustomData = ini.ToString();
 			construct.AddLog($"SHEPHERD export: wrote {plan.QuotaLines} quota line(s), {plan.Reserves} reserve section(s) and {plan.Categories.Count} category line(s) to {plan.Block.CustomName}");
-			// The script reads its Custom Data only at start and on configReload.
-			if (plan.Block is MyProgrammableBlock block && plan.Block.IsWorking)
+			// Before 1.0.53 the script read its Custom Data only at start and on configReload; from 1.0.53 edits load by themselves.
+			if (plan.Reload && plan.Block is MyProgrammableBlock block && plan.Block.IsWorking)
 			{
 				block.Run("configReload", UpdateType.Terminal);
 				construct.AddLog($"Ran {plan.Block.CustomName} with configReload");

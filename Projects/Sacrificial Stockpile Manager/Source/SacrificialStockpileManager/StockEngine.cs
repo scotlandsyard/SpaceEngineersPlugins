@@ -1019,9 +1019,13 @@ internal class StockEngine
 				Transfer(source, target, bottle.Key, bottle.Amount, s => s == bottle);
 			}
 		}
+		// From 1.0.71 SHEPHERD switches Auto-Refill off where it refills bottles (bottleSweepMinutes above 0); Stockpile Manager never switches it.
+		string shepherd = _construct.Shepherd != null && _construct.Shepherd.Config.BottleSweepMinutes > 0.0
+			? " (SHEPHERD switches Auto-Refill off where it refills bottles; switch it back on to let Stockpile Manager use a tank)"
+			: "";
 		foreach (KeyValuePair<string, int> entry in unserved)
 		{
-			Warnings.Add($"{entry.Value} {entry.Key.ToLowerInvariant()} bottle(s) need filling - no connected {entry.Key.ToLowerInvariant()} tank with Auto-Refill on, power and gas in it, or no room in one");
+			Warnings.Add($"{entry.Value} {entry.Key.ToLowerInvariant()} bottle(s) need filling - no connected {entry.Key.ToLowerInvariant()} tank with Auto-Refill on, power and gas in it, or no room in one{shepherd}");
 		}
 	}
 

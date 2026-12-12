@@ -49,7 +49,6 @@ public enum BlockKind
 	Other
 }
 
-/// <summary>A minimum and/or maximum for one item. -1 means not set. For grid quotas only Min is used.</summary>
 /// <summary>
 /// One item of a bill of materials added to a block's minimums. Added on top of the player's own minimum, never lowering it.
 /// Fill once: when the block holds it, the line is Done: no longer refilled, but what's there stays protected until it's
@@ -71,6 +70,7 @@ public class BillLine
 	public string Source;
 }
 
+/// <summary>A minimum and/or maximum for one item. -1 means not set. For grid quotas only Min is used.</summary>
 public class ItemLimit
 {
 	public string Item;

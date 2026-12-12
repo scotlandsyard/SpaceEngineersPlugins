@@ -32,99 +32,6 @@ internal enum ShepherdJob
 	Bottles
 }
 
-/// <summary>What a block's name says to a SHEPHERD script: its bracket tags (the script's README, "Tags").</summary>
-internal sealed class ShepherdTag
-{
-	public const string Keyword = "SHEPHERD";
-
-	/// <summary>[SHEPHERD]: the status screen.</summary>
-	public bool Status;
-
-	/// <summary>[SHEPHERD-Off]: the script leaves the block alone.</summary>
-	public bool Off;
-
-	/// <summary>[SHEPHERD-Split]: on a connector, nothing beyond it is managed.</summary>
-	public bool Split;
-
-	public bool Main;
-
-	public bool Coop;
-
-	/// <summary>[SHEPHERD:...] on a block with an inventory: a category container.</summary>
-	public bool Destination;
-
-	/// <summary>[SHEPHERD-RESERVE] or [SHEPHERD-RESERVE:Name]: a reserve-pool container.</summary>
-	public bool Reserve;
-
-	/// <summary>Containers the script fills itself: Stockpile Manager never moves items into or out of them.</summary>
-	public bool Owned => Destination || Reserve;
-
-	/// <summary>The tags in a block name, or null when it has none.</summary>
-	public static ShepherdTag Parse(string name)
-	{
-		if (string.IsNullOrEmpty(name) || name.IndexOf("[" + Keyword, StringComparison.OrdinalIgnoreCase) < 0)
-		{
-			return null;
-		}
-		ShepherdTag tag = null;
-		int i = 0;
-		while (i < name.Length)
-		{
-			int open = name.IndexOf('[', i);
-			if (open < 0)
-			{
-				break;
-			}
-			int close = name.IndexOf(']', open + 1);
-			if (close < 0)
-			{
-				break;
-			}
-			string inner = name.Substring(open + 1, close - open - 1);
-			i = close + 1;
-			if (!inner.StartsWith(Keyword, StringComparison.OrdinalIgnoreCase))
-			{
-				continue;
-			}
-			string rest = inner.Substring(Keyword.Length);
-			tag ??= new ShepherdTag();
-			if (rest.Length == 0)
-			{
-				tag.Status = true;
-			}
-			else if (rest[0] == ':')
-			{
-				tag.Destination = true;
-			}
-			else if (rest[0] == '-')
-			{
-				string scope = rest.Substring(1);
-				if (scope.Equals("Off", StringComparison.OrdinalIgnoreCase))
-				{
-					tag.Off = true;
-				}
-				else if (scope.Equals("Split", StringComparison.OrdinalIgnoreCase))
-				{
-					tag.Split = true;
-				}
-				else if (scope.Equals("Main", StringComparison.OrdinalIgnoreCase))
-				{
-					tag.Main = true;
-				}
-				else if (scope.Equals("Coop", StringComparison.OrdinalIgnoreCase))
-				{
-					tag.Coop = true;
-				}
-				else if (scope.StartsWith("RESERVE", StringComparison.OrdinalIgnoreCase) && (scope.Length == 7 || scope[7] == ':'))
-				{
-					tag.Reserve = true;
-				}
-			}
-		}
-		return tag;
-	}
-}
-
 /// <summary>
 /// A SHEPHERD script on a loaded construct: whether it's doing its jobs, read from its [SHEPHERD] status panels (a
 /// moving clock and a running health word), the settings of the player's SHEPHERD block, and which of the construct's
@@ -482,19 +389,22 @@ internal sealed class ShepherdLink
 	{
 		List<KeyValuePair<LiveBlock, ShepherdPanel>> panels = new List<KeyValuePair<LiveBlock, ShepherdPanel>>();
 		live = new List<bool>();
-		// Its screens: blocks with a screen and no inventory whose names carry a SHEPHERD tag (status, log, debug, levels,
-		// stock). A [SHEPHERD] light shows its health as a colour and is never a panel (1.0.40).
-		int screens = construct.Blocks.Count(b => b.Input == null && b.Tag != null && b.Block is IngameSurfaceProvider provider && provider.SurfaceCount > 0);
+		// Its screens: each SHEPHERD tag on a block with a screen and no inventory is one (status, log, debug, levels,
+		// stock, light; from 1.0.76 each reserve tag is a levels screen of its own). Counting a light too only makes
+		// "frozen" a little slower to show. A [SHEPHERD] light block shows its health as a colour and is never a panel.
+		int screens = construct.Blocks.Where(b => b.Input == null && b.Tag != null && b.Block is IngameSurfaceProvider provider && provider.SurfaceCount > 0).Sum(b => b.Tag.Tags);
 		double timeout = Math.Max(StaleSeconds, StaleSecondsPerScreen * screens);
 		foreach (LiveBlock screen in construct.Blocks.Where(b => b.Tag?.Status == true && b.Input == null && b.Block.OwnerId == me && b.Block is IngameSurfaceProvider))
 		{
 			IngameSurfaceProvider provider = (IngameSurfaceProvider)screen.Block;
-			if (provider.SurfaceCount == 0)
+			int index = screen.Tag.StatusScreen;
+			// A block without the screen its tag names isn't drawn (1.0.71, B2).
+			if (index >= provider.SurfaceCount)
 			{
 				continue;
 			}
 			// A text panel's own text is what SHEPHERD writes; its surface 0 reads empty on a client.
-			string text = ((screen.Block as IngameSurface) ?? provider.GetSurface(0))?.GetText() ?? "";
+			string text = ((index == 0 ? screen.Block as IngameSurface : null) ?? provider.GetSurface(index))?.GetText() ?? "";
 			ShepherdPanel panel = ShepherdPanel.Parse(text);
 			if (panel == null)
 			{
@@ -597,6 +507,11 @@ internal sealed class ShepherdLink
 		if (IsMine(ShepherdJob.Refineries, rules) && Config.RefineryFillPct > 0)
 		{
 			warnings.Add("Refineries are Stockpile Manager's job here, but SHEPHERD also feeds them: set refineryFillPct=0 in its Custom Data");
+		}
+		if (IsMine(ShepherdJob.Bottles, rules) && Config.BottleSweepMinutes > 0.0)
+		{
+			// From 1.0.71 SHEPHERD switches Auto-Refill off on the tanks it refills bottles in, and Stockpile Manager only uses tanks with it on.
+			warnings.Add("Bottles are Stockpile Manager's job here, but SHEPHERD switches off Auto-Refill on the tanks it refills bottles in, so the two would fight over them: set bottleSweepMinutes=0 in its Custom Data to leave bottles to Stockpile Manager");
 		}
 		return warnings;
 	}
