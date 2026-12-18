@@ -85,16 +85,16 @@ internal static class ShepherdExport
 
 	private static Pending s_pending;
 
-	/// <summary>
-	/// A few seconds after an export to SHEPHERD before 1.0.21, puts back any [Categories] line a save of its own
-	/// dropped, and reloads it once more. Called on every refresh of a construct.
-	/// </summary>
 	/// <summary>Drops a follow-up that's still waiting, when the world unloads.</summary>
 	public static void Reset()
 	{
 		s_pending = null;
 	}
 
+	/// <summary>
+	/// A few seconds after an export to SHEPHERD before 1.0.21, puts back any [Categories] line a save of its own
+	/// dropped, and reloads it once more. Called on every refresh of a construct.
+	/// </summary>
 	public static void CheckPending(Construct construct, double now)
 	{
 		Pending pending = s_pending;

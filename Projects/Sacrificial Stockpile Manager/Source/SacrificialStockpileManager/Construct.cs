@@ -149,10 +149,10 @@ internal class Construct
 	/// <summary>Whether storage was full at the last look; null before the first look.</summary>
 	public bool? WasFull;
 
-	/// <summary>Per unit and quota item ("unit:item"): whether it was short at the last autocraft pass.</summary>
 	/// <summary>The refinery priority the last engine pass used: ores for short ingot quotas, then the player's list.</summary>
 	public RefineByNeed RefinePlan;
 
+	/// <summary>Per unit and quota item ("unit:item"): whether it was short at the last autocraft pass.</summary>
 	public readonly Dictionary<string, bool> QuotaShort = new Dictionary<string, bool>();
 
 	private readonly Dictionary<string, List<KeyValuePair<double, double>>> _inbound = new Dictionary<string, List<KeyValuePair<double, double>>>();
