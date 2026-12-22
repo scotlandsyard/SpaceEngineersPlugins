@@ -123,6 +123,12 @@ internal static class DockUnload
 			Note(construct, $"{ship} docked; left to SHEPHERD, which unloads it by itself (autoUnloadShip)");
 			return;
 		}
+		toShepherd = shepherd != null && shepherd.TakesUnload(rules);
+		if (toShepherd && Filtered(construct, rules, new[] { unit }))
+		{
+			Note(construct, $"{ship} docked; not unloaded, because an unload filter is set and SHEPHERD's unloadShip can't filter (it would empty the whole ship). Use SHEPHERD's own reserves and categories here");
+			return;
+		}
 		if (toShepherd && docked.Any(u => u != unit && Mine(construct, u, me)))
 		{
 			// SHEPHERD's unloadShip empties every docked ship, not just this one.
@@ -141,6 +147,13 @@ internal static class DockUnload
 		session.UnloadDocked(construct, unit, ship);
 		Notices.Show(Notices.Unloading(construct.MainGrid?.CustomName ?? "grid"), 3000);
 		construct.DockUnloadNote = $"{ship} unloaded at {DateTime.Now:HH:mm}";
+	}
+
+	/// <summary>Whether an unload filter applies: this grid's Take only, or one of the ships' Unload only.</summary>
+	public static bool Filtered(Construct construct, GridRules rules, IEnumerable<long> units)
+	{
+		return rules?.TakeOnly?.Count > 0
+			|| units.Any(u => construct.Units.TryGetValue(u, out List<long> ids) && Store.GridRules(u, ids)?.UnloadOnly?.Count > 0);
 	}
 
 	/// <summary>A unit is the player's when they own most of one of its grids.</summary>

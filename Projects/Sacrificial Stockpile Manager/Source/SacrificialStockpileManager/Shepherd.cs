@@ -199,6 +199,13 @@ internal sealed class ShepherdLink
 	/// in the terminal), so it's run on every working SHEPHERD block, which only the leader acts on. Returns what to
 	/// tell the player, or null when Stockpile Manager should unload the ships itself.
 	/// </summary>
+	/// <summary>Whether Unload docked ships goes to SHEPHERD's unloadShip here (see <see cref="RunUnloadShip"/>), which empties every docked ship and can't filter.</summary>
+	public bool TakesUnload(GridRules rules)
+	{
+		return Active && Handles(ShepherdJob.Sort, rules) && ScriptsAllowed
+			&& (Health == null ? Blocks.Any(b => !b.Closed && b.IsWorking) : ShepherdPanel.AtLeast(Version, 1, 0, 50));
+	}
+
 	public string RunUnloadShip(Construct construct, GridRules rules, double now, out string notice)
 	{
 		notice = null;

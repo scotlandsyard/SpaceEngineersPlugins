@@ -27,6 +27,7 @@ public partial class SsmScreen : MyGuiScreenBase
 		Block,
 		Bill,
 		Types,
+		Unload,
 		Production,
 		Machine,
 		Refining,
@@ -45,7 +46,7 @@ public partial class SsmScreen : MyGuiScreenBase
 	internal const string SupplyCrateLower = "supply crate";
 
 	// In the same order as View.
-	private static readonly string[] ViewNames = { "All grids", "Overview", "Items & quotas", "Blocks", "Block settings", SupplyCrateName, "Block type limits", "Production","Production details", "Refinery priority", "Displays (LCD)", "Log", "Help" };
+	private static readonly string[] ViewNames = { "All grids", "Overview", "Items & quotas", "Blocks", "Block settings", SupplyCrateName, "Block type limits", "Unload filter", "Production","Production details", "Refinery priority", "Displays (LCD)", "Log", "Help" };
 
 	// In the same order as BlockRole.
 	private static readonly string[] RoleNames = { "Auto", "Storage", "Intake", "Stock", "Manual" };
@@ -347,6 +348,11 @@ public partial class SsmScreen : MyGuiScreenBase
 			CreateTypeControls();
 			tableTop = -0.29f;
 		}
+		else if (s_view == View.Unload)
+		{
+			CreateUnloadControls();
+			tableTop = -0.245f;
+		}
 		// As many rows as fit above the editor row or the status line, so every view's table ends the same distance
 		// above what follows it.
 		float tableBottom = HasEditorRow(s_view) ? EditorY - 0.045f : StatusY - 0.045f;
@@ -396,7 +402,7 @@ public partial class SsmScreen : MyGuiScreenBase
 		_table.ItemDoubleClicked += (MyGuiControlTable table, MyGuiControlTable.EventArgs args) => OnRowDoubleClicked();
 		Controls.Add(_table);
 
-		if (s_view == View.Items || s_view == View.Block || s_view == View.Types)
+		if (s_view == View.Items || s_view == View.Block || s_view == View.Types || s_view == View.Unload)
 		{
 			CreateItemEditor();
 		}
@@ -425,6 +431,12 @@ public partial class SsmScreen : MyGuiScreenBase
 			_liveButtons.Add(AddButton(-0.105f, "Sort now", () => StartOneShot(unload: false)));
 			_liveButtons.Add(AddButton(0.105f, "Unload docked ships", () => StartOneShot(unload: true)));
 			AddButton(0.315f, "GPS marker", MarkGps);
+			break;
+		case View.Unload:
+			AddButton(-0.315f, "Remove", RemoveUnloadRow);
+			AddButton(-0.105f, "Clear list", ClearUnloadList);
+			AddButton(0.105f, "Back", () => SwitchView(View.Overview));
+			AddButton(0.315f, "Help", ShowHelp);
 			break;
 		case View.Types:
 			AddButton(-0.315f, "Set minimum", () => SetTypeLimit(minimum: true));
@@ -497,7 +509,7 @@ public partial class SsmScreen : MyGuiScreenBase
 
 	private static bool HasEditorRow(View view)
 	{
-		return view == View.Items || view == View.Block || view == View.Types || view == View.Displays;
+		return view == View.Items || view == View.Block || view == View.Types || view == View.Unload || view == View.Displays;
 	}
 
 	/// <summary>Block, role and accepts rows at the top of the Block settings view.</summary>
@@ -668,6 +680,12 @@ public partial class SsmScreen : MyGuiScreenBase
 			}
 		};
 
+		if (s_view == View.Unload)
+		{
+			// No amount: a filter only names items.
+			AddButton(0.315f, "Add / remove item", ToggleUnloadItem, EditorY);
+			return;
+		}
 		AddLabel(0.0f, EditorY, "Amount");
 		_amountBox = new MyGuiControlTextbox(new Vector2(0.08f, EditorY + BoxNudge), s_amount, 12)
 		{

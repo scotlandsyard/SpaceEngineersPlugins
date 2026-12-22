@@ -103,6 +103,13 @@ public partial class SsmScreen
 				new Column { Name = "Maximum", Width = 0.13f, RightAligned = true },
 				new Column { Name = "State", Width = 0.29f }
 			};
+		case View.Unload:
+			return new List<Column>
+			{
+				new Column { Name = "List", Width = 0.18f },
+				new Column { Name = "Item or category", Width = 0.32f },
+				new Column { Name = "Means", Width = 0.5f, Sortable = false }
+			};
 		case View.Production:
 			return new List<Column>
 			{
@@ -175,6 +182,8 @@ public partial class SsmScreen
 			return MachineRows(grid);
 		case View.Types:
 			return TypeRows(grid);
+		case View.Unload:
+			return UnloadRows(grid);
 		case View.Refining:
 			return RefiningRows(grid);
 		case View.Displays:
@@ -211,6 +220,10 @@ public partial class SsmScreen
 		rows.Add(Row("set:dockunload", dockUnload ? GoodColor : (Color?)null, "Unload on dock", dockUnload ? $"On: your ships that dock here are unloaded {DockUnload.SettleSeconds:0} s after the connector locks{dockNote}" : "Off"));
 		bool neverUnload = rules != null && rules.NeverUnloadOnDock;
 		rows.Add(Row("set:nodockunload", neverUnload ? WarningColor : (Color?)null, "Never unload on dock", neverUnload ? "On: this ship is never unloaded where it docks (Unload docked ships still does)" : "Off: unloaded on dock where the station has Unload on dock on"));
+		string unloadOnly = rules != null && rules.UnloadOnly.Count > 0 ? string.Join(", ", rules.UnloadOnly.Select(AcceptName)) : "everything";
+		string takeOnly = rules != null && rules.TakeOnly.Count > 0 ? string.Join(", ", rules.TakeOnly.Select(AcceptName)) : "everything";
+		bool filtered = rules != null && (rules.UnloadOnly.Count > 0 || rules.TakeOnly.Count > 0);
+		rows.Add(Row("set:unloadfilter", filtered ? GoodColor : (Color?)null, "Unload filter", $"Unloaded from this grid: {unloadOnly}; taken from docked ships: {takeOnly} (double-click to edit)"));
 		bool shared = rules != null && rules.IncludeShared;
 		int notYours = grid.Blocks.Count(b => b.NotYours);
 		rows.Add(Row("set:shared", shared ? WarningColor : (Color?)null, "Blocks shared with me", shared ? "Included: faction-shared, shared-with-all and unowned blocks are managed too" : notYours > 0 ? $"Left alone: only your own blocks are touched ({notYours} aren't yours)" : "Left alone: only your own blocks are touched"));
@@ -369,6 +382,11 @@ public partial class SsmScreen
 
 	private void ToggleGridSetting(string setting)
 	{
+		if (setting == "unloadfilter")
+		{
+			SwitchView(View.Unload);
+			return;
+		}
 		if (setting == "name")
 		{
 			ShowMessage($"To rename {TimShared.Personality.DisplayName} in chat, type /ssm name <new name> (at most {TimShared.Personality.MaxNameLength} characters; /ssm name alone resets it).", null);

@@ -304,6 +304,14 @@ public class SsmSession : MySessionComponentBase
 				return null;
 			}
 			string notice = null;
+			GridRules gridRules = Store.GridRules(construct.Snapshot);
+			if (construct.Shepherd?.TakesUnload(gridRules) == true && DockUnload.Filtered(construct, gridRules, construct.Units.Keys.Where(u => u != construct.CoreUnit)))
+			{
+				// SHEPHERD's unloadShip empties every docked ship whole: it can't keep to an unload filter.
+				construct.AddLog("Unload docked ships: not run, an unload filter is set and SHEPHERD's unloadShip can't filter");
+				Notices.Show(Notices.ShepherdNotRun(), 6000, MyFontEnum.Red);
+				return "Not unloaded: an unload filter is set (Unload filter view), and SHEPHERD's unloadShip can't filter. Clear the filter, or use SHEPHERD's reserves and categories.";
+			}
 			string shepherd = construct.Shepherd?.RunUnloadShip(construct, Store.GridRules(construct.Snapshot), Now, out notice);
 			if (shepherd != null)
 			{

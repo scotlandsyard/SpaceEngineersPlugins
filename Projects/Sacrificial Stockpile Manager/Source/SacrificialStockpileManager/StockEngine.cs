@@ -278,6 +278,11 @@ internal class StockEngine
 				{
 					break;
 				}
+				// Unload filters: the ship's Unload only and this grid's Take only (empty: everything).
+				if (!GridRules.Allows(UnitRules(source.Block.Unit)?.UnloadOnly, key) || !GridRules.Allows(_coreRules?.TakeOnly, key))
+				{
+					continue;
+				}
 				ItemLimit limit = source.Block.Limit(key);
 				double amount = Have(source, key) - (limit != null && limit.HasMin ? limit.Min : 0.0);
 				// The ship's own quota stays on board: only what the ship holds above it is unloaded.

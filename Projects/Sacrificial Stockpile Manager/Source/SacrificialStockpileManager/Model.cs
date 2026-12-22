@@ -169,6 +169,21 @@ public class GridRules
 	/// <summary>On a ship: never unload it on dock, even where Unload on dock is on.</summary>
 	public bool NeverUnloadOnDock;
 
+	/// <summary>
+	/// As a docked ship: only these leave it when it's unloaded (categories like "Ore" and item keys like "Ore/Ice", as in
+	/// <see cref="BlockRules.Accept"/>). Empty: everything. Used by Unload on dock and Unload docked ships alike.
+	/// </summary>
+	public List<string> UnloadOnly = new List<string>();
+
+	/// <summary>As the grid ships dock to: only these are taken from a docked ship when it's unloaded. Empty: everything.</summary>
+	public List<string> TakeOnly = new List<string>();
+
+	/// <summary>Whether an unload filter list lets the item through: an empty list lets everything through.</summary>
+	public static bool Allows(List<string> list, string key)
+	{
+		return list == null || list.Count == 0 || list.Contains(key) || list.Contains(Items.Category(key).ToString());
+	}
+
 	/// <summary>Ore keys refineries work on first, highest priority first.</summary>
 	public List<string> OrePriority = new List<string>();
 
