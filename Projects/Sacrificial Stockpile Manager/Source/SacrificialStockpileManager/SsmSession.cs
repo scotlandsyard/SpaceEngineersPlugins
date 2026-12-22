@@ -118,6 +118,7 @@ public class SsmSession : MySessionComponentBase
 			Instance = this;
 			Store.Load();
 			ShepherdLink.Reset();
+			DockUnload.Reset();
 			_menuAction = new MyTerminalAction<MyTerminalBlock>(MenuActionId, new StringBuilder("Stockpile Manager"), block => OpenMenu(block), "Textures\\GUI\\Icons\\Actions\\Start.dds")
 			{
 				ValidForGroups = false
@@ -163,6 +164,7 @@ public class SsmSession : MySessionComponentBase
 		Detach(SsmScreen.ForgetOpen);
 		Detach(Items.ResetCaches);
 		Detach(BlockBill.ResetCaches);
+		Detach(DockUnload.Reset);
 		if (_started)
 		{
 			// Only saved after a complete start, so a failed load can't overwrite the stored settings.
@@ -633,6 +635,7 @@ public class SsmSession : MySessionComponentBase
 		}
 		construct.Refresh();
 		CheckShepherd(construct);
+		DockUnload.Check(this, construct, now);
 		bool viewed = construct.Key == ViewedKey || construct.Snapshot?.DockedShips?.Any(d => d.Key == ViewedKey) == true;
 		construct.NextRefresh = now + (viewed ? ViewedRefreshSeconds : RefreshSeconds);
 	}
@@ -715,6 +718,7 @@ public class SsmSession : MySessionComponentBase
 			construct.AddLog("Sort now / unload stopped: " + construct.ReachNote);
 			construct.RunOnceUntil = 0.0;
 			construct.UnloadUntil = 0.0;
+			construct.UnloadUnits = null;
 			construct.OneShotSorted = 0.0;
 			oneShot = false;
 		}
@@ -783,12 +787,28 @@ public class SsmSession : MySessionComponentBase
 	/// <summary>Moves the cargo of ships docked to this grid into its storage, until there's nothing left to move.</summary>
 	internal void UnloadDocked(Construct construct)
 	{
+		UnloadDocked(construct, null, null);
+	}
+
+	/// <summary>The same for one docked ship (<paramref name="unit"/>), from Unload on dock; null unloads them all.</summary>
+	internal void UnloadDocked(Construct construct, long? unit, string ship)
+	{
 		if (construct == null)
 		{
 			return;
 		}
+		if (unit == null)
+		{
+			construct.UnloadUnits = null;
+		}
+		else if (construct.UnloadUntil <= 0.0 || construct.UnloadUnits != null)
+		{
+			// An unload of every docked ship that's still running already covers this one.
+			construct.UnloadUnits ??= new HashSet<long>();
+			construct.UnloadUnits.Add(unit.Value);
+		}
 		construct.UnloadUntil = Now + OneShotSeconds;
-		construct.AddLog("Unload docked ships: started");
+		construct.AddLog(unit == null ? "Unload docked ships: started" : $"Unload on dock: unloading {ship}");
 		RunNow(construct);
 	}
 
@@ -804,6 +824,7 @@ public class SsmSession : MySessionComponentBase
 		{
 			construct.AddLog(now >= construct.UnloadUntil ? "Unload docked ships: stopped after 2 minutes; run it again to continue" : "Unload docked ships: finished");
 			construct.UnloadUntil = 0.0;
+			construct.UnloadUnits = null;
 		}
 	}
 

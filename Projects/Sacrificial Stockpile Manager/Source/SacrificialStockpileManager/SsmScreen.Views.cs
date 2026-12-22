@@ -206,6 +206,11 @@ public partial class SsmScreen
 		rows.Add(Row("set:kits", rules != null && rules.UseSurvivalKits ? GoodColor : (Color?)null, "Survival kits autocraft", rules != null && rules.UseSurvivalKits ? "On" : "Off"));
 		rows.Add(Row("set:disassemble", rules != null && rules.Disassemble ? GoodColor : (Color?)null, "Disassemble surplus", rules != null && rules.Disassemble ? "On: items above their maximum are disassembled" : "Off"));
 		rows.Add(Row("set:bottles", rules != null && rules.FillBottles ? GoodColor : (Color?)null, "Keep bottles filled", rules != null && rules.FillBottles ? "On: bottles go to a tank to refill (needs Automation)" : "Off"));
+		bool dockUnload = rules != null && rules.UnloadOnDock;
+		string dockNote = live?.DockUnloadNote != null ? $". Last: {live.DockUnloadNote}" : "";
+		rows.Add(Row("set:dockunload", dockUnload ? GoodColor : (Color?)null, "Unload on dock", dockUnload ? $"On: your ships that dock here are unloaded {DockUnload.SettleSeconds:0} s after the connector locks{dockNote}" : "Off"));
+		bool neverUnload = rules != null && rules.NeverUnloadOnDock;
+		rows.Add(Row("set:nodockunload", neverUnload ? WarningColor : (Color?)null, "Never unload on dock", neverUnload ? "On: this ship is never unloaded where it docks (Unload docked ships still does)" : "Off: unloaded on dock where the station has Unload on dock on"));
 		bool shared = rules != null && rules.IncludeShared;
 		int notYours = grid.Blocks.Count(b => b.NotYours);
 		rows.Add(Row("set:shared", shared ? WarningColor : (Color?)null, "Blocks shared with me", shared ? "Included: faction-shared, shared-with-all and unowned blocks are managed too" : notYours > 0 ? $"Left alone: only your own blocks are touched ({notYours} aren't yours)" : "Left alone: only your own blocks are touched"));
@@ -428,6 +433,14 @@ public partial class SsmScreen
 		case "bottles":
 			on = rules.FillBottles = !rules.FillBottles;
 			text = "Keeping bottles filled";
+			break;
+		case "dockunload":
+			on = rules.UnloadOnDock = !rules.UnloadOnDock;
+			text = "Unload on dock";
+			break;
+		case "nodockunload":
+			on = rules.NeverUnloadOnDock = !rules.NeverUnloadOnDock;
+			text = "Never unload on dock";
 			break;
 		case "shared":
 			on = rules.IncludeShared = !rules.IncludeShared;

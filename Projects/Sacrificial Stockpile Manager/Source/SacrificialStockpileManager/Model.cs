@@ -160,6 +160,15 @@ public class GridRules
 	/// <summary>Take bottles that aren't full to a gas tank with Auto-Refill on, and put them back once full.</summary>
 	public bool FillBottles;
 
+	/// <summary>
+	/// On the grid ships dock to: a few seconds after one of the player's ships locks a connector to it, run Unload
+	/// docked ships for that ship, once per docking (see <see cref="DockUnload"/>). Off by default.
+	/// </summary>
+	public bool UnloadOnDock;
+
+	/// <summary>On a ship: never unload it on dock, even where Unload on dock is on.</summary>
+	public bool NeverUnloadOnDock;
+
 	/// <summary>Ore keys refineries work on first, highest priority first.</summary>
 	public List<string> OrePriority = new List<string>();
 

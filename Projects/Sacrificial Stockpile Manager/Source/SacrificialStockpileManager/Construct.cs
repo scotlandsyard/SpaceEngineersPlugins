@@ -192,6 +192,12 @@ internal class Construct
 	/// <summary>Unload docked ships: their cargo is moved into storage until a pass moves nothing, or until this time.</summary>
 	public double UnloadUntil;
 
+	/// <summary>The docked units the running unload empties; null for every docked ship (the button).</summary>
+	public HashSet<long> UnloadUnits;
+
+	/// <summary>What Unload on dock last did here, for the Overview ("Cargo Hauler unloaded at 14:02").</summary>
+	public string DockUnloadNote;
+
 	public LiveBlock Find(long blockId)
 	{
 		return Blocks.FirstOrDefault(b => b.Block.EntityId == blockId);

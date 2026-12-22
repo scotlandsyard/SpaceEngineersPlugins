@@ -263,7 +263,9 @@ internal class StockEngine
 		bool move = _move;
 		_move = true;
 		int before = _transfers;
-		foreach (Inv source in _inventories.Where(i => !i.IsOutput && i.Block.Docked && (i.Block.Kind == BlockKind.Cargo || i.Block.Kind == BlockKind.Connector || i.Block.Kind == BlockKind.Collector)).ToList())
+		// Unload on dock empties only the ship that docked; the button empties every docked ship.
+		HashSet<long> units = _construct.UnloadUnits;
+		foreach (Inv source in _inventories.Where(i => !i.IsOutput && i.Block.Docked && (units == null || units.Contains(i.Block.Unit)) && (i.Block.Kind == BlockKind.Cargo || i.Block.Kind == BlockKind.Connector || i.Block.Kind == BlockKind.Collector)).ToList())
 		{
 			BlockRole role = source.Block.Rules?.Role ?? BlockRole.Auto;
 			if (role == BlockRole.Stock || role == BlockRole.Manual)
