@@ -28,6 +28,9 @@ public class ReachSession : MySessionComponentBase
 	private const int MaxSpheres = 150;
 	private const int WireDivideRatio = 16;
 
+	// PostPP draws after tone mapping and bloom, so the colours show as given (Standard blend let bright lines bloom to white).
+	private const MyBillboard.BlendTypeEnum Blend = MyBillboard.BlendTypeEnum.PostPP;
+
 	private static readonly MyStringId LineMaterial = MyStringId.GetOrCompute("WeaponLaser");
 	private static readonly MyStringId FaceMaterial = MyStringId.GetOrCompute("Square");
 
@@ -210,10 +213,10 @@ public class ReachSession : MySessionComponentBase
 		{
 			Color face = color * 0.15f;
 			MySimpleObjectDraw.DrawTransparentSphere(ref matrix, radius, ref face, MySimpleObjectRasterizer.Solid, WireDivideRatio,
-				FaceMaterial, null, -1f, -1, null, MyBillboard.BlendTypeEnum.Standard, 1f);
+				FaceMaterial, null, -1f, -1, null, Blend, 1f);
 		}
 		MySimpleObjectDraw.DrawTransparentSphere(ref matrix, radius, ref color, MySimpleObjectRasterizer.Wireframe, WireDivideRatio,
-			null, LineMaterial, thickness, -1, null, MyBillboard.BlendTypeEnum.Standard, 1f);
+			null, LineMaterial, thickness, -1, null, Blend, 1f);
 	}
 
 	private void OnMessageEntered(string messageText, ref bool sendToOthers)
