@@ -197,6 +197,9 @@ internal class StockEngine
 	/// <summary>Transfers sent by this pass's docked-ship unload.</summary>
 	public int UnloadTransfers { get; private set; }
 
+	/// <summary>Whether this pass's docked-ship unload ran out of transfers before it went through every item.</summary>
+	public bool UnloadCut { get; private set; }
+
 	/// <summary>
 	/// Runs one pass. Items only move when the grid's Automation is on or a Sort now is running; otherwise the pass
 	/// only works out the warnings. An Unload docked ships request moves the docked cargo either way.
@@ -276,6 +279,7 @@ internal class StockEngine
 			{
 				if (!Budget)
 				{
+					UnloadCut = true;
 					break;
 				}
 				// Unload filters: the ship's Unload only and this grid's Take only (empty: everything).

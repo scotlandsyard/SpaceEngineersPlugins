@@ -828,7 +828,8 @@ public class SsmSession : MySessionComponentBase
 			construct.AddLog(now >= construct.RunOnceUntil ? "Sort now: stopped after 2 minutes; run it again to continue" : "Sort now: finished, nothing left to move");
 			construct.RunOnceUntil = 0.0;
 		}
-		if (construct.UnloadUntil > 0.0 && (now >= construct.UnloadUntil || engine.UnloadTransfers == 0))
+		// Unload on dock ends after its first full pass, so cargo loaded right after it stays on the ship.
+		if (construct.UnloadUntil > 0.0 && (now >= construct.UnloadUntil || engine.UnloadTransfers == 0 || (construct.UnloadUnits != null && !engine.UnloadCut)))
 		{
 			construct.AddLog(now >= construct.UnloadUntil ? "Unload docked ships: stopped after 2 minutes; run it again to continue" : "Unload docked ships: finished");
 			construct.UnloadUntil = 0.0;
