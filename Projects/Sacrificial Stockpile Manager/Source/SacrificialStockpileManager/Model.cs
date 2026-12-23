@@ -82,6 +82,18 @@ public class ItemLimit
 	public bool HasMin => Min >= 0.0;
 
 	public bool HasMax => Max >= 0.0;
+
+	/// <summary>
+	/// Quotas only: magazines per weapon (Weapons view). When set, <see cref="Min"/> and <see cref="Max"/> are worked out
+	/// from the unit's weapon count after every refresh (<see cref="WeaponAmmo"/>); -1 = not set.
+	/// </summary>
+	[System.ComponentModel.DefaultValue(-1.0)]
+	public double PerWeaponMin = -1.0;
+
+	[System.ComponentModel.DefaultValue(-1.0)]
+	public double PerWeaponMax = -1.0;
+
+	public bool PerWeapon => PerWeaponMin >= 0.0 || PerWeaponMax >= 0.0;
 }
 
 /// <summary>The player's settings for one block, keyed by its entity id.</summary>

@@ -28,6 +28,7 @@ public partial class SsmScreen : MyGuiScreenBase
 		Bill,
 		Types,
 		Unload,
+		Weapons,
 		Production,
 		Machine,
 		Refining,
@@ -46,7 +47,7 @@ public partial class SsmScreen : MyGuiScreenBase
 	internal const string SupplyCrateLower = "supply crate";
 
 	// In the same order as View.
-	private static readonly string[] ViewNames = { "All grids", "Overview", "Items & quotas", "Blocks", "Block settings", SupplyCrateName, "Block type limits", "Unload filter", "Production","Production details", "Refinery priority", "Displays (LCD)", "Log", "Help" };
+	private static readonly string[] ViewNames = { "All grids", "Overview", "Items & quotas", "Blocks", "Block settings", SupplyCrateName, "Block type limits", "Unload filter", "Weapons", "Production","Production details", "Refinery priority", "Displays (LCD)", "Log", "Help" };
 
 	// In the same order as BlockRole.
 	private static readonly string[] RoleNames = { "Auto", "Storage", "Intake", "Stock", "Manual" };
@@ -406,6 +407,10 @@ public partial class SsmScreen : MyGuiScreenBase
 		{
 			CreateItemEditor();
 		}
+		else if (s_view == View.Weapons)
+		{
+			CreateWeaponEditor();
+		}
 		else if (s_view == View.Displays)
 		{
 			CreateDisplayEditor();
@@ -436,6 +441,12 @@ public partial class SsmScreen : MyGuiScreenBase
 			AddButton(-0.315f, "Remove", RemoveUnloadRow);
 			AddButton(-0.105f, "Clear list", ClearUnloadList);
 			AddButton(0.105f, "Back", () => SwitchView(View.Overview));
+			AddButton(0.315f, "Help", ShowHelp);
+			break;
+		case View.Weapons:
+			AddButton(-0.315f, "Set per weapon", SetPerWeapon);
+			AddButton(-0.105f, "Clear quota", ClearPerWeapon);
+			_autocraftButton = AddButton(0.105f, "Autocraft", () => ToggleGridSetting("autocraft"));
 			AddButton(0.315f, "Help", ShowHelp);
 			break;
 		case View.Types:
@@ -509,7 +520,7 @@ public partial class SsmScreen : MyGuiScreenBase
 
 	private static bool HasEditorRow(View view)
 	{
-		return view == View.Items || view == View.Block || view == View.Types || view == View.Unload || view == View.Displays;
+		return view == View.Items || view == View.Block || view == View.Types || view == View.Unload || view == View.Weapons || view == View.Displays;
 	}
 
 	/// <summary>Block, role and accepts rows at the top of the Block settings view.</summary>
@@ -1048,6 +1059,8 @@ public partial class SsmScreen : MyGuiScreenBase
 				return $"Limits for this ship's blocks of this type; while docked they fill from {grid.DockedTo.Name} too.";
 			}
 			return "Limits for every block of this type on the grid (docked ships use their own). A block's own limit wins." + offline;
+		case View.Weapons:
+			return "Select an ammo row, type magazines per weapon, Set per weapon: the quota follows the weapon count. Typing a quota in Items & quotas takes over." + offline;
 		case View.Items:
 			return "Pick an item, type an amount: Set quota to keep at least that many (autocraft), Set maximum to disassemble above it." + offline;
 		case View.Blocks:
@@ -1210,6 +1223,10 @@ public partial class SsmScreen : MyGuiScreenBase
 		if (s_view == View.AllGrids && ClickedTickColumn())
 		{
 			ToggleTick(key);
+		}
+		else if (key.StartsWith("wp:", StringComparison.Ordinal))
+		{
+			OnWeaponRowSelected(key);
 		}
 		else if (key.StartsWith("i:", StringComparison.Ordinal) && _itemCombo != null)
 		{

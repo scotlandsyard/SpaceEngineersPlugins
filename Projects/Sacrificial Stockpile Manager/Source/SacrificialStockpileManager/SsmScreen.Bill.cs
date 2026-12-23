@@ -707,6 +707,8 @@ public partial class SsmScreen
 				quota = new ItemLimit { Item = line.Item };
 				rules.Quotas.Add(quota);
 			}
+			quota.PerWeaponMin = -1.0;
+			quota.PerWeaponMax = -1.0;
 			// Enough on the grid for the whole bill; a higher quota stays.
 			quota.Min = Math.Max(quota.Min, line.Needed);
 			if (quota.HasMax && quota.Max < quota.Min)

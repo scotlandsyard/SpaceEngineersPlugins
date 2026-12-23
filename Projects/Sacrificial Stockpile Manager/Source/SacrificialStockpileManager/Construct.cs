@@ -198,6 +198,9 @@ internal class Construct
 	/// <summary>What Unload on dock last did here, for the Overview ("Cargo Hauler unloaded at 14:02").</summary>
 	public string DockUnloadNote;
 
+	/// <summary>Per unit: the weapons and the ammo they take, from the last refresh (see <see cref="WeaponAmmo"/>), or null.</summary>
+	public Dictionary<long, List<AmmoGroup>> Ammo;
+
 	public LiveBlock Find(long blockId)
 	{
 		return Blocks.FirstOrDefault(b => b.Block.EntityId == blockId);
@@ -299,7 +302,7 @@ internal class Construct
 		{
 			return BlockKind.Tool;
 		}
-		if (block is IMyUserControllableGun)
+		if (block is IMyUserControllableGun || WeaponAmmo.IsCoreWeapon(block))
 		{
 			return BlockKind.Weapon;
 		}

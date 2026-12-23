@@ -119,6 +119,7 @@ public class SsmSession : MySessionComponentBase
 			Store.Load();
 			ShepherdLink.Reset();
 			DockUnload.Reset();
+			WeaponAmmo.Load();
 			_menuAction = new MyTerminalAction<MyTerminalBlock>(MenuActionId, new StringBuilder("Stockpile Manager"), block => OpenMenu(block), "Textures\\GUI\\Icons\\Actions\\Start.dds")
 			{
 				ValidForGroups = false
@@ -165,6 +166,7 @@ public class SsmSession : MySessionComponentBase
 		Detach(Items.ResetCaches);
 		Detach(BlockBill.ResetCaches);
 		Detach(DockUnload.Reset);
+		Detach(WeaponAmmo.Unload);
 		if (_started)
 		{
 			// Only saved after a complete start, so a failed load can't overwrite the stored settings.
@@ -644,6 +646,7 @@ public class SsmSession : MySessionComponentBase
 		construct.Refresh();
 		CheckShepherd(construct);
 		DockUnload.Check(this, construct, now);
+		WeaponAmmo.Update(construct, now);
 		bool viewed = construct.Key == ViewedKey || construct.Snapshot?.DockedShips?.Any(d => d.Key == ViewedKey) == true;
 		construct.NextRefresh = now + (viewed ? ViewedRefreshSeconds : RefreshSeconds);
 	}

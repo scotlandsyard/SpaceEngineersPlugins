@@ -103,6 +103,16 @@ public partial class SsmScreen
 				new Column { Name = "Maximum", Width = 0.13f, RightAligned = true },
 				new Column { Name = "State", Width = 0.29f }
 			};
+		case View.Weapons:
+			return new List<Column>
+			{
+				new Column { Name = "Ammo", Width = 0.19f },
+				new Column { Name = "Weapons", Width = 0.25f },
+				new Column { Name = "On grid", Width = 0.09f, RightAligned = true },
+				new Column { Name = "Per weapon", Width = 0.1f, RightAligned = true },
+				new Column { Name = "Quota / max", Width = 0.12f, RightAligned = true },
+				new Column { Name = "Notes", Width = 0.25f }
+			};
 		case View.Unload:
 			return new List<Column>
 			{
@@ -149,6 +159,8 @@ public partial class SsmScreen
 			return "Empty, and no limits set.";
 		case View.Types:
 			return "No limits for this type yet.";
+		case View.Weapons:
+			return Live == null ? "Weapons are listed while the grid is loaded." : "No weapons that take ammo on this grid.";
 		case View.Production:
 			return "No production blocks.";
 		case View.Machine:
@@ -184,6 +196,8 @@ public partial class SsmScreen
 			return TypeRows(grid);
 		case View.Unload:
 			return UnloadRows(grid);
+		case View.Weapons:
+			return WeaponRows(grid);
 		case View.Refining:
 			return RefiningRows(grid);
 		case View.Displays:
@@ -668,6 +682,10 @@ public partial class SsmScreen
 			quota = new ItemLimit { Item = key };
 			rules.Quotas.Add(quota);
 		}
+		// Typed by hand: takes over from a per-weapon amount (Weapons view).
+		bool wasPerWeapon = quota.PerWeapon;
+		quota.PerWeaponMin = -1.0;
+		quota.PerWeaponMax = -1.0;
 		if (minimum)
 		{
 			quota.Min = amount;
@@ -705,11 +723,11 @@ public partial class SsmScreen
 		}
 		else if (minimum)
 		{
-			ShowMessage($"Quota for {name}: {Items.Amount(amount)}.{(rules.Autocraft ? "" : " Autocraft is off; switch it on to queue it.")}", rules.Autocraft ? GoodColor : WarningColor);
+			ShowMessage($"Quota for {name}: {Items.Amount(amount)}.{(wasPerWeapon ? " No longer per weapon." : "")}{(rules.Autocraft ? "" : " Autocraft is off; switch it on to queue it.")}", rules.Autocraft ? GoodColor : WarningColor);
 		}
 		else
 		{
-			ShowMessage($"Maximum for {name}: {Items.Amount(amount)}.{(rules.Disassemble ? " Anything above it is disassembled." : " Disassembly is off; switch it on in the Overview.")}", rules.Disassemble ? GoodColor : WarningColor);
+			ShowMessage($"Maximum for {name}: {Items.Amount(amount)}.{(wasPerWeapon ? " No longer per weapon." : "")}{(rules.Disassemble ? " Anything above it is disassembled." : " Disassembly is off; switch it on in the Overview.")}", rules.Disassemble ? GoodColor : WarningColor);
 		}
 		_rowsSignature = null;
 		RefreshAll();
