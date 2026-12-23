@@ -1,0 +1,12 @@
+# Price Book's chat lines, read by Shared/Personality.cs (see Shared/README.md).
+# [key] starts an event, [!key] marks it important (said even on Quiet). One line per thing to say.
+# PLACEHOLDER lines until the character is chosen (orchestrator + Gemini workflow), then check with Check-Personality.ps1.
+
+[menu_opened]
+- Price book open.
+
+[store_saved]
+- Noted the prices at {store}.
+
+[rollcall]
+- Price Book here. {command} opens the price book.
