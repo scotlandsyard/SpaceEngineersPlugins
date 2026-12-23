@@ -553,6 +553,7 @@ public class PriceBookScreen : MyGuiScreenBase
 			gps.GPSColor = new Color(120, 200, 120);
 			gpsList.AddGps(player.IdentityId, gps);
 			SetStatus($"Added GPS marker {name}.");
+			Personality.Say("gps_added", "store", store.StoreName);
 		}
 		catch (Exception ex)
 		{
@@ -591,6 +592,7 @@ public class PriceBookScreen : MyGuiScreenBase
 			List<StoreRecord> stores = KeptStores();
 			int rows = Csv.Export(stores);
 			SetStatus($"Exported {stores.Count} store(s), {rows} row(s), to {Csv.ExportFile} in the Price Book folder.");
+			Personality.Say("exported");
 		}
 		catch (Exception ex)
 		{
@@ -604,6 +606,7 @@ public class PriceBookScreen : MyGuiScreenBase
 		try
 		{
 			_statusText = Csv.Import();
+			Personality.Say("imported");
 			RefreshRows(Selected());
 		}
 		catch (Exception ex)
@@ -627,5 +630,5 @@ public class PriceBookScreen : MyGuiScreenBase
 		"COMMANDS\n" +
 		"/pricebook opens this window. /pricebook chat off, quiet, normal or chatty sets how much it talks. /pricebook name and a name changes what its chat lines show under; /pricebook name on its own puts it back. /tim opens whichever of our plugin windows you used last, and the list at the top left of this window switches to another of our plugins.\n\n" +
 		"CHAT\n" +
-		"The Chat dropdown at the top right sets how much Price Book talks: Off, Quiet, Normal or Chatty. It comments when you open the window and when it saves a store. Only you see the lines.";
+		"The Chat dropdown at the top right sets how much Price Book talks: Off, Quiet, Normal or Chatty. It comments when you open the window, when you open a store that is new to the book, sells something cheaper than any other store in it, or changed a price since your last visit, and when you add a GPS marker, export or import. Only you see the lines.";
 }

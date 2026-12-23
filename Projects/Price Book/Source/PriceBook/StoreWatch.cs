@@ -21,8 +21,8 @@ internal static class StoreWatch
 
 	private static Harmony s_harmony;
 
-	/// <summary>The newest record from this session, for the chat line.</summary>
-	public static event Action<StoreRecord> Saved;
+	/// <summary>A store was saved: the new record and the one it replaced (null for a store new to the book). For the chat lines.</summary>
+	public static event Action<StoreRecord, StoreRecord> Saved;
 
 	public static void Apply()
 	{
@@ -53,10 +53,11 @@ internal static class StoreWatch
 				return;
 			}
 			StoreRecord record = Read(__instance, storeItems, isNpc);
+			StoreRecord old = Book.Stores.Find(s => s.BlockId == record.BlockId);
 			if (Book.Put(record))
 			{
 				Book.Commit();
-				Saved?.Invoke(record);
+				Saved?.Invoke(record, old);
 			}
 		}
 		catch (Exception ex)

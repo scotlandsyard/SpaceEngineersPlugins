@@ -7,13 +7,35 @@ internal static partial class EmbeddedText
 {
 	public const string Personality = @"# Price Book's chat lines, read by Shared/Personality.cs (see Shared/README.md).
 # [key] starts an event, [!key] marks it important (said even on Quiet). One line per thing to say.
-# PLACEHOLDER lines until the character is chosen (orchestrator + Gemini workflow), then check with Check-Personality.ps1.
+# PLACEHOLDER lines. Character: Badger, an old frontier trader (crew post Purser). Real lines come from the user's
+# Gemini sheet via Chat Lines Studio and the orchestrator; then check with Check-Personality.ps1.
+# Events: menu_opened (window opened), store_saved {store} (a store new to the book), bargain {item} {store} (this
+# store sells it cheaper than any other in the book), price_up / price_down {item} {store} (a price changed since
+# you last opened that store), gps_added {store}, exported, imported, rollcall {command}.
 
 [menu_opened]
 - Price book open.
 
 [store_saved]
 - Noted the prices at {store}.
+
+[bargain]
+- {item} is cheapest at {store}.
+
+[price_up]
+- {item} went up at {store}.
+
+[price_down]
+- {item} went down at {store}.
+
+[gps_added]
+- Marked {store} on your GPS.
+
+[exported]
+- Price book exported.
+
+[imported]
+- Price book imported.
 
 [rollcall]
 - Price Book here. {command} opens the price book.

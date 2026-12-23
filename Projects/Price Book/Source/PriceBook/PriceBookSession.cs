@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Sandbox.Graphics.GUI;
 using Sandbox.ModAPI;
 using TimShared;
@@ -70,9 +72,35 @@ public class PriceBookSession : MySessionComponentBase
 		Instance = null;
 	}
 
-	private static void OnSaved(StoreRecord store)
+	/// <summary>
+	/// One comment per store opened, most interesting first: a bargain (it sells something cheaper than any other
+	/// store in the book), then a price change since last time, then a store new to the book.
+	/// </summary>
+	private static void OnSaved(StoreRecord store, StoreRecord old)
 	{
-		Personality.Say("store_saved", "store", store.StoreName);
+		foreach (Listing listing in store.Listings.Where(l => l.Sells).OrderBy(l => l.Price))
+		{
+			List<long> others = Book.Stores.Where(s => s.BlockId != store.BlockId).SelectMany(s => s.Listings).Where(l => l.Sells && l.Key == listing.Key).Select(l => l.Price).ToList();
+			if (others.Count > 0 && listing.Price < others.Min())
+			{
+				Personality.Say("bargain", "item", Book.ItemName(listing), "store", store.StoreName);
+				return;
+			}
+		}
+		if (old == null)
+		{
+			Personality.Say("store_saved", "store", store.StoreName);
+			return;
+		}
+		foreach (Listing listing in store.Listings)
+		{
+			Listing before = old.Listings.Find(l => l.Key == listing.Key && l.Sells == listing.Sells);
+			if (before != null && before.Price != listing.Price)
+			{
+				Personality.Say(listing.Price > before.Price ? "price_up" : "price_down", "item", Book.ItemName(listing), "store", store.StoreName);
+				return;
+			}
+		}
 	}
 
 	private static void SaveChat()
