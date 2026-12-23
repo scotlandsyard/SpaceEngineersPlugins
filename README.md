@@ -47,6 +47,7 @@ Every line of code is in this repo, and the build uses only the .NET SDK and you
 | [Radar Tech](Projects/Radar%20Tech/) | A range finder: shows the distance to the asteroid, planet surface, ship or station under your crosshair, with closing speed and time to contact. Only measures what your game has loaded, and stops at the first thing in the way. Also comes as a programmable block script that does the same with camera blocks. | `/radar`, the Ctrl+Alt+R hotkey, or the **Radar Tech** toolbar actions |
 | [Digby](Projects/Digby/) | Plans a tunnel to a deposit: from where you stand (or any GPS) to a spot a given depth under the surface elsewhere on the same planet, or straight to a point in space. Reads the planet and the real terrain height, gives the angles and the route, marks the start, turns and end, lines up a drilling rig, and writes the plan onto a datapad. | `/digby` |
 | [Doorman](Projects/Doorman/) | Closes doors left open after a delay. Client-side, and only doors you have access to; skips airlocks and waits while someone is in the doorway | `/doorman`, or the **Doorman** toolbar actions on a cockpit or remote control |
+| [Reach](Projects/Reach/) | While you hold a hand drill, shows the working range of ship drills, welders and grinders around you as spheres, so you can check overlaps while building. Client-side drawing only; the ranges are read from the game's own block definitions. | `/reach` |
 
 Each plugin has its own DLL name, action IDs, chat command and Custom Data section, so they can all be loaded together without clashing.
 
