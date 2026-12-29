@@ -42,6 +42,9 @@ internal enum ShepherdJob
 /// </summary>
 internal sealed class ShepherdLink
 {
+	/// <summary>Whether a reactor, gas generator or refinery has its own fill % from a [SHEPHERD:N] tag (SHEPHERD 1.0.85).</summary>
+	public static bool HasFill(LiveBlock block) => block.Tag != null && block.Tag.FillPct >= 0.0 && (block.Kind == BlockKind.Reactor || block.Kind == BlockKind.GasGenerator || block.Kind == BlockKind.Refinery);
+
 	/// <summary>
 	/// A panel whose text hasn't changed for this long is frozen. The script redraws its screens one at a time and
 	/// pauses redraws during busy runs, so a grid with many of its screens gets 3 s per screen.
@@ -159,14 +162,24 @@ internal sealed class ShepherdLink
 		switch (job)
 		{
 		case ShepherdJob.Fuel:
+			// From 1.0.85 a machine's own [SHEPHERD:N] is its fill %, over the setting for its kind (0: never fed).
+			if (HasFill(block))
+			{
+				return (block.Kind == BlockKind.Reactor || block.Kind == BlockKind.GasGenerator) && block.Tag.FillPct > 0.0 && (home || Config.DockedFuel);
+			}
 			return block.Kind == BlockKind.Reactor ? Config.ReactorFillPct > 0 && (home || Config.DockedFuel) : block.Kind == BlockKind.GasGenerator && Config.GasGenFillPct > 0 && (home || Config.DockedFuel);
 		case ShepherdJob.Refineries:
+			if (HasFill(block))
+			{
+				return block.Kind == BlockKind.Refinery && block.Tag.FillPct > 0.0 && (home || Config.DockedProduction);
+			}
 			return block.Kind == BlockKind.Refinery && Config.RefineryFillPct > 0 && (home || Config.DockedProduction);
 		case ShepherdJob.Output:
 			return Construct.IsProductionKind(block.Kind) && (home || Config.DockedProduction);
 		case ShepherdJob.Sort:
-			// From 1.0.41 SHEPHERD never manages welders (Nanobot Build and Repair included), so a welder set to Intake here stays drained here.
-			return !(block.Block is IMyShipWelder);
+			// SHEPHERD never manages welders (Nanobot Build and Repair included, from 1.0.41) or conveyor sorters (WeaponCore
+			// guns built on sorters included, from 1.0.85), so one set to Intake here stays drained here.
+			return !(block.Block is IMyShipWelder || block.Block is IMyConveyorSorter);
 		default:
 			return true;
 		}

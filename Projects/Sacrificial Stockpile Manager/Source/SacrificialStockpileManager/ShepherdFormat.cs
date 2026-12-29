@@ -370,6 +370,13 @@ internal sealed class ShepherdTag
 	/// <summary>[SHEPHERD:...] on a block with an inventory: a category container.</summary>
 	public bool Destination;
 
+	/// <summary>
+	/// [SHEPHERD:N] with N a number (0-100, decimals allowed): on a reactor, gas generator or refinery (see
+	/// ShepherdLink.HasFill) that machine's own fill %, over the [Settings] one, and no destination (SHEPHERD 1.0.85).
+	/// -1 when the tag isn't a number. On any other block a number is still a category.
+	/// </summary>
+	public double FillPct = -1.0;
+
 	/// <summary>[SHEPHERD-RESERVE] or [SHEPHERD-RESERVE:Name]: a reserve-pool container.</summary>
 	public bool Reserve;
 
@@ -433,6 +440,10 @@ internal sealed class ShepherdTag
 			else if (rest[0] == ':')
 			{
 				tag.Destination = true;
+				if (double.TryParse(inner.Substring(Keyword.Length + 1), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double fill) && fill >= 0.0 && fill <= 100.0)
+				{
+					tag.FillPct = fill;
+				}
 			}
 			else if (rest[0] == '-')
 			{

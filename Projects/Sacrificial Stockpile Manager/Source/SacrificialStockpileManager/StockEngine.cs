@@ -169,8 +169,9 @@ internal class StockEngine
 			{
 				continue;
 			}
-			// A SHEPHERD script's own containers (category and reserve tags) are its business: never a source or a destination.
-			if (_shepherd != null && block.Tag?.Owned == true && _shepherd.Units.Contains(block.Unit))
+			// A SHEPHERD script's own containers (category and reserve tags) are its business: never a source or a destination. A
+			// machine's [SHEPHERD:N] fill % isn't a container (SHEPHERD 1.0.85): its jobs decide.
+			if (_shepherd != null && block.Tag?.Owned == true && !ShepherdLink.HasFill(block) && _shepherd.Units.Contains(block.Unit))
 			{
 				continue;
 			}
