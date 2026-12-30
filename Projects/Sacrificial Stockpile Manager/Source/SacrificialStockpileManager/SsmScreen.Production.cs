@@ -287,6 +287,11 @@ public partial class SsmScreen
 			UpdateModeCombo();
 			return;
 		}
+		if (RefuseOutOfReach(assembler.CustomName))
+		{
+			UpdateModeCombo();
+			return;
+		}
 		TimShared.AssemblerModes.Set(assembler, next);
 		// Keep the plugin's own role in step, so Manual only has to be set in one place.
 		BlockRules rules = Store.BlockRules(id);
@@ -315,6 +320,21 @@ public partial class SsmScreen
 		RefreshAll();
 	}
 
+	/// <summary>
+	/// The server refuses changes to a block from too far away, but this player's copy would keep them and look changed,
+	/// and setting the same value again later would then send nothing.
+	/// </summary>
+	private bool RefuseOutOfReach(string name)
+	{
+		Construct live = Live;
+		if (live == null || Reach.Check(live, SsmSession.Now))
+		{
+			return false;
+		}
+		ShowMessage($"Not changed: you're too far from {name}. Move closer or link an antenna.", WarningColor);
+		return true;
+	}
+
 	private void ToggleMachine()
 	{
 		if (!(LiveEntity(s_machineId) is IMyFunctionalBlock block) || !block.HasLocalPlayerAccess())
@@ -322,7 +342,7 @@ public partial class SsmScreen
 			ShowMessage("That block isn't loaded.", WarningColor);
 			return;
 		}
-		if (RefuseNotYours(s_machineId, block.CustomName))
+		if (RefuseNotYours(s_machineId, block.CustomName) || RefuseOutOfReach(block.CustomName))
 		{
 			return;
 		}

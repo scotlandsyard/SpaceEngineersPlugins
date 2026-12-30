@@ -999,6 +999,10 @@ public partial class SsmScreen
 				// Writing the mode changes the assembler's Custom Data, which is only done on your own blocks.
 				shared = " It isn't yours, so its assembler mode (Custom Data) was left alone.";
 			}
+			else if (role == BlockRole.Manual && !TimShared.AssemblerModes.IsManual(assembler) && Live != null && !Reach.Check(Live, SsmSession.Now))
+			{
+				shared = " You're too far away to change its assembler mode as well.";
+			}
 			else if (role == BlockRole.Manual && !TimShared.AssemblerModes.IsManual(assembler))
 			{
 				TimShared.AssemblerModes.Pause(assembler);
