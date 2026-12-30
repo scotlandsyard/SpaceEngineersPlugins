@@ -990,7 +990,7 @@ public partial class SsmScreen
 		Store.EditBlockRules(block.Id).Role = role;
 		Store.SaveSettings();
 		// For an assembler, the Manual role also sets the mode shared with our other plugins to Manual, so nothing
-		// queues on it either. Leaving Manual doesn't opt it back in: that's the assembler mode's job.
+		// queues on it either. Leaving Manual gives back the mode it had.
 		string shared = "";
 		if (LiveEntity(block.Id) is IMyAssembler assembler)
 		{
@@ -1001,8 +1001,14 @@ public partial class SsmScreen
 			}
 			else if (role == BlockRole.Manual && !TimShared.AssemblerModes.IsManual(assembler))
 			{
-				TimShared.AssemblerModes.Set(assembler, TimShared.AssemblerMode.Manual);
+				TimShared.AssemblerModes.Pause(assembler);
 				shared = " Its assembler mode is Manual too, so none of our plugins queues on it.";
+			}
+			else if (role != BlockRole.Manual && !block.NotYours && TimShared.AssemblerModes.Paused(assembler) != TimShared.AssemblerMode.Unset)
+			{
+				shared = Live != null && !Reach.Check(Live, SsmSession.Now)
+					? " You're too far away to change its assembler mode back: set it in Production details when you're closer."
+					: $" Its assembler mode is {TimShared.AssemblerModes.Describe(TimShared.AssemblerModes.Resume(assembler))} again.";
 			}
 			else if (role != BlockRole.Manual && TimShared.AssemblerModes.IsManual(assembler))
 			{

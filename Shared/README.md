@@ -79,7 +79,9 @@ How a plugin uses it:
 4. Count what's already queued on **every** assembler of the construct, not just the Main ones: co-op assemblers move work out of a Main assembler's queue into their own. Skip queues of assemblers in disassembly mode.
 5. Let the player set a mode with `AssemblerModes.Set(assembler, mode)`. Since everything starts out Manual, every plugin that queues work needs a way to set it, so a player never has to switch plugins just to opt an assembler in.
 
-Modes are only ever filled in, never swapped, so two plugins can't fight over an assembler.
+To set an assembler aside for a while, call `AssemblerModes.Pause(assembler)`. It makes it Manual and remembers whether it was Main or Co-op in `AssemblerBefore`, which plugins otherwise ignore. `Resume` gives that mode back, and does nothing if the assembler wasn't paused. `Set` always forgets it.
+
+Plugins only ever fill modes in by themselves, never swap them, so two plugins can't fight over an assembler.
 
 ## Personality.cs
 

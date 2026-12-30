@@ -43,9 +43,12 @@ internal static class AssemblerModes
 
 	public const string Key = "Assembler";
 
+	/// <summary>What the assembler was before <see cref="Pause"/>, for <see cref="Resume"/>.</summary>
+	private const string BeforeKey = "AssemblerBefore";
+
 	public static AssemblerMode Get(IMyTerminalBlock block)
 	{
-		string value = ReadValue(block?.CustomData);
+		string value = ReadValue(block?.CustomData, Key);
 		return value != null && Enum.TryParse(value, true, out AssemblerMode mode) ? mode : AssemblerMode.Unset;
 	}
 
@@ -74,8 +77,38 @@ internal static class AssemblerModes
 	/// <summary>Stores the mode (Unset removes it) and sets the game's cooperative switch to match.</summary>
 	public static void Set(IMyAssembler assembler, AssemblerMode mode)
 	{
-		WriteValue(assembler, mode == AssemblerMode.Unset ? null : mode.ToString());
+		WriteValue(assembler, BeforeKey, null);
+		WriteValue(assembler, Key, mode == AssemblerMode.Unset ? null : mode.ToString());
 		ApplySwitch(assembler, mode);
+	}
+
+	/// <summary>Makes the assembler Manual, remembering on the block whether it was Main or Co-op.</summary>
+	public static void Pause(IMyAssembler assembler)
+	{
+		AssemblerMode mode = Get(assembler);
+		if (mode == AssemblerMode.Main || mode == AssemblerMode.Coop)
+		{
+			WriteValue(assembler, BeforeKey, mode.ToString());
+		}
+		WriteValue(assembler, Key, AssemblerMode.Manual.ToString());
+	}
+
+	/// <summary>What <see cref="Resume"/> would make a paused assembler; Unset when it wasn't paused or is no longer Manual.</summary>
+	public static AssemblerMode Paused(IMyTerminalBlock block)
+	{
+		return Get(block) == AssemblerMode.Manual && Enum.TryParse(ReadValue(block.CustomData, BeforeKey), true, out AssemblerMode mode)
+			&& (mode == AssemblerMode.Main || mode == AssemblerMode.Coop) ? mode : AssemblerMode.Unset;
+	}
+
+	/// <summary>Gives a paused assembler its mode back and returns it; Unset when there was nothing to give back.</summary>
+	public static AssemblerMode Resume(IMyAssembler assembler)
+	{
+		AssemblerMode mode = Paused(assembler);
+		if (mode != AssemblerMode.Unset)
+		{
+			Set(assembler, mode);
+		}
+		return mode;
 	}
 
 	/// <summary>
@@ -96,7 +129,7 @@ internal static class AssemblerModes
 		{
 			IMyAssembler pick = managed.Where(a => !a.CooperativeMode).OrderBy(a => a.EntityId).FirstOrDefault()
 				?? managed.OrderBy(a => a.EntityId).First();
-			WriteValue(pick, AssemblerMode.Main.ToString());
+			WriteValue(pick, Key, AssemblerMode.Main.ToString());
 		}
 		List<IMyAssembler> receivers = new List<IMyAssembler>();
 		foreach (IMyAssembler assembler in managed)
@@ -134,7 +167,7 @@ internal static class AssemblerModes
 
 	// A small section reader and writer, so the rest of the Custom Data never has to be valid INI.
 
-	private static string ReadValue(string customData)
+	private static string ReadValue(string customData, string name)
 	{
 		if (string.IsNullOrEmpty(customData))
 		{
@@ -144,7 +177,7 @@ internal static class AssemblerModes
 		FindSection(lines, out int start, out int end);
 		for (int i = start + 1; start >= 0 && i < end; i++)
 		{
-			if (TrySplit(lines[i], out string key, out string value) && key.Equals(Key, StringComparison.OrdinalIgnoreCase))
+			if (TrySplit(lines[i], out string key, out string value) && key.Equals(name, StringComparison.OrdinalIgnoreCase))
 			{
 				return value;
 			}
@@ -152,7 +185,7 @@ internal static class AssemblerModes
 		return null;
 	}
 
-	private static void WriteValue(IMyTerminalBlock block, string value)
+	private static void WriteValue(IMyTerminalBlock block, string name, string value)
 	{
 		string original = (block.CustomData ?? "").Replace("\r", "");
 		List<string> lines = original.Length == 0 ? new List<string>() : new List<string>(original.Split('\n'));
@@ -168,7 +201,7 @@ internal static class AssemblerModes
 			{
 				insertAt = lines.Count;
 			}
-			List<string> section = new List<string> { "[" + Section + "]", Key + "=" + value };
+			List<string> section = new List<string> { "[" + Section + "]", name + "=" + value };
 			if (insertAt > 0 && lines[insertAt - 1].Trim().Length > 0)
 			{
 				section.Insert(0, "");
@@ -180,7 +213,7 @@ internal static class AssemblerModes
 			int found = -1;
 			for (int i = start + 1; i < end; i++)
 			{
-				if (TrySplit(lines[i], out string key, out _) && key.Equals(Key, StringComparison.OrdinalIgnoreCase))
+				if (TrySplit(lines[i], out string key, out _) && key.Equals(name, StringComparison.OrdinalIgnoreCase))
 				{
 					found = i;
 					break;
@@ -193,11 +226,11 @@ internal static class AssemblerModes
 			}
 			else if (found >= 0)
 			{
-				lines[found] = Key + "=" + value;
+				lines[found] = name + "=" + value;
 			}
 			else if (value != null)
 			{
-				lines.Insert(start + 1, Key + "=" + value);
+				lines.Insert(start + 1, name + "=" + value);
 				end++;
 			}
 			if (!lines.Skip(start + 1).Take(end - start - 1).Any(l => l.Trim().Length > 0))
