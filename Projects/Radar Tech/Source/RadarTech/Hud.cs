@@ -33,7 +33,9 @@ internal static class Hud
 		if (s_screen == null || s_screen.State == MyGuiScreenState.CLOSED)
 		{
 			s_screen = new HudScreen();
-			MyGuiSandbox.AddScreen(s_screen);
+			// Straight to the screen manager: MyGuiSandbox.AddScreen raises the mod API's GuiControlCreated, and WeaponCore
+			// (and other mods) treat that as "a menu is open" until the screen closes, which blocked WeaponCore target selection.
+			MyScreenManager.AddScreen(s_screen);
 		}
 		s_screen.SetText(text, color);
 	}
