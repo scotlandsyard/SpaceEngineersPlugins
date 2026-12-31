@@ -68,6 +68,7 @@ public class FireControlSession : MySessionComponentBase
 			Turrets.UnloadWorld();
 			StickInput.Stop();
 			global::FireControl.StickLook.Stop();
+			Scroll.Stop();
 			MyAPIGateway.Utilities.MessageEntered -= OnMessageEntered;
 			PluginSwitcher.Unregister();
 			Hud.Close();
@@ -108,6 +109,9 @@ public class FireControlSession : MySessionComponentBase
 		{
 			Captured?.Invoke(pressed);
 		}
+		// The wheel works seated and on foot (toolbar slots, WeaponCore target cycling).
+		Scroll.Update(Capturing || MyAPIGateway.Gui.IsCursorVisible || MyAPIGateway.Gui.ChatEntryVisible,
+			Pressed(StickAction.ScrollUp), Held(StickAction.ScrollUp), Pressed(StickAction.ScrollDown), Held(StickAction.ScrollDown));
 		// Only seats that fly the ship (cockpits, control seats, remote controls): not cryo chambers or passenger seats.
 		IMyShipController seat = MyAPIGateway.Session?.ControlledObject as IMyShipController;
 		if (seat != null && (seat is IMyCryoChamber || !seat.CanControlShip))

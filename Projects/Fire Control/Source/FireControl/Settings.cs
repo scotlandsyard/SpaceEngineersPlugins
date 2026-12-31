@@ -16,7 +16,9 @@ internal enum StickAction
 	PreviousGun,
 	Fire,
 	GroupOrSingle,
-	TurretMode
+	TurretMode,
+	ScrollUp,
+	ScrollDown
 }
 
 /// <summary>
@@ -89,6 +91,10 @@ internal static class Settings
 			return "Fire (hold)";
 		case StickAction.GroupOrSingle:
 			return "Group / single gun";
+		case StickAction.ScrollUp:
+			return "Mouse wheel up";
+		case StickAction.ScrollDown:
+			return "Mouse wheel down";
 		default:
 			return "Turret mode";
 		}

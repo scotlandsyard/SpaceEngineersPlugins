@@ -10,6 +10,7 @@ public class Plugin : IPlugin, IDisposable
 	public void Init(object gameInstance)
 	{
 		StickLook.Apply();
+		Scroll.Apply();
 	}
 
 	public void Update()
@@ -19,5 +20,6 @@ public class Plugin : IPlugin, IDisposable
 	public void Dispose()
 	{
 		StickLook.Remove();
+		Scroll.Remove();
 	}
 }

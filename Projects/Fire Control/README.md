@@ -24,6 +24,7 @@ Fire Control never aims, picks targets or fires on its own; turrets aim the way 
 | Fire (hold) | Fires the group or the gun while held |
 | Group / single gun | Switches between the whole group and the one gun |
 | Turret mode | Switches the group's turrets: Turret AI, Crosshair, Fixed |
+| Mouse wheel up / down | One wheel notch per press, repeating while held, seated or on foot: toolbar slots, WeaponCore target cycling, anything that reads the wheel |
 
 - **Chat**:
 
@@ -45,6 +46,7 @@ Fire Control never aims, picks targets or fires on its own; turrets aim the way 
 | Selecting groups and guns, HUD line | Nothing. Read from what your game already has. |
 | Fire on Mouse Control / AI Shoot guns | Per gun, each pull: *Shoot Mode* set to *Key Toggle*, *Shoot On*, then *Shoot Off* and *Shoot Mode* back on release (about four requests per gun). Modes not yet put back (a crash mid-burst) are put back the next time the gun is seen. |
 | Stick look | Nothing new: your view or ship turns and rolls as with the mouse and Q/E. |
+| Mouse wheel | Nothing new: the same as turning the wheel. |
 | Turret mode | The same setting changes as in the terminal: *Control Mode*, and the *Grids*, *Projectiles*, *Biologicals* and *Meteors* target switches, a few per tick, only for the selected group's turrets, only when you switch. Turrets WeaponCore doesn't run get their own target switches and idle rotation instead, and in *Fixed* one azimuth/elevation change. They are saved with the turrets like any setting change. |
 | Settings, window, chat commands | Nothing. Settings stay on your PC; nothing is written to your grids (no Custom Data, no names, no toolbar slots; turret modes change only the turret settings listed above). |
 
@@ -58,7 +60,10 @@ Fire Control never aims, picks targets or fires on its own; turrets aim the way 
 
 ## Patches
 
-One Harmony patch, only for stick look: postfixes on the game's `MyVRageInput.GetMouseXForGamePlayF` and `GetMouseYForGamePlayF`, and on `MyInputExtensions.GetRoll` (what Q/E give), that add the stick's movement and twist while stick look is on (on foot, and seated if allowed; zero otherwise). Removed when the plugin unloads.
+Harmony postfixes, all removed when the plugin unloads; if one can't be applied, its feature stays off:
+
+- Stick look: `MyVRageInput.GetMouseXForGamePlayF` and `GetMouseYForGamePlayF`, and `MyInputExtensions.GetRoll` (what Q/E give), add the stick's movement and twist while stick look is on (on foot, and seated if allowed; zero otherwise).
+- Mouse wheel: `MyVRageInput.UpdateStates` adds one notch (120) to the game's mouse wheel total for each wheel button step, right after the game reads the mouse, so every reader sees it for that one frame.
 
 ## Build
 

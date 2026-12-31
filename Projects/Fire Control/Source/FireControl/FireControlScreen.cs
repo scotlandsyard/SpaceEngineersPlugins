@@ -56,7 +56,7 @@ public class FireControlScreen : MyGuiScreenBase
 		_mainControls.Clear();
 		_helpControls.Clear();
 
-		float top = -0.25f;
+		float top = -0.33f;
 		const float rowHeight = 0.05f;
 		AddMain(new MyGuiControlLabel(new Vector2(-0.31f, top - 0.04f), null, "Stick action", null, 0.8f, "Blue", MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER));
 		AddMain(new MyGuiControlLabel(new Vector2(-0.07f, top - 0.04f), null, "Button", null, 0.8f, "Blue", MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER));
@@ -277,7 +277,8 @@ public class FireControlScreen : MyGuiScreenBase
 		"- Fire (hold): fires the whole group, or the single gun, while held, and stops when you let go. Changing the selection while holding moves the fire to the new pick.\n" +
 		"  WeaponCore only keeps a gun firing from a button when its Shoot Mode is Key Toggle or Key Fire. Guns on Mouse Control or AI Shoot are switched to Key Toggle while you hold Fire and back to their own mode when you let go, so your mouse keeps working as before. The first shot waits for the server to confirm the switch (about your ping).\n" +
 		"- Group / single gun: switches between firing the whole group and the one gun.\n" +
-		"- Turret mode: switches the selected group's turrets between turret AI, crosshair and fixed (see TURRETS).\n\n" +
+		"- Turret mode: switches the selected group's turrets between turret AI, crosshair and fixed (see TURRETS).\n" +
+		"- Mouse wheel up / down: one wheel notch per press, repeating while held, seated or on foot. Anything that uses the wheel sees it: toolbar slots, WeaponCore's target cycling. A hat direction works well here.\n\n" +
 		"JOYSTICKS\n" +
 		"Fire Control reads every attached joystick itself, sharing it with the game: all buttons and hats of a HOTAS stick and throttle can be bound, also the ones the game can't use (it stops at button 16 and one hat). The window lists the joysticks it found. Plugged one in? Reopen the window. Where it can't read them itself (Linux), it uses the game's two joysticks from Options > Controls, buttons 1 to 16 and one hat each. A button that is also bound in the game's own Controls does both things, so use free buttons.\n\n" +
 		"TURRETS\n" +
@@ -292,6 +293,8 @@ public class FireControlScreen : MyGuiScreenBase
 		"While seated, a line at the bottom left of the screen (above the game's status panel) shows the group or gun selected and whether it's firing (red while firing). Turn it off here or with /fc hud; changes of selection still show for a moment. Move HUD line closes this window and lets you place it with the mouse; it hides with the game's HUD.\n\n" +
 		"WHAT IT DOES AND DOESN'T DO\n" +
 		"Fire uses each weapon's own Shoot On / Shoot Off action, the same one a toolbar slot runs, so the server sees ordinary player fire. Fire Control never aims, picks targets or fires on its own, and fires no faster than the weapons allow. Turrets aim the way WeaponCore aims them: at targets of their own in Turret AI mode, at your crosshair in Crosshair mode. The stick does nothing while a window or chat is open, and held fire stops then. WeaponCore's own Shoot Mode on each weapon still applies.\n\n" +
+		"PATCHES\n" +
+		"Fire Control changes three game methods while it's loaded (Harmony), and only adds to what they return: the mouse movement and roll the game reads (for stick look) and the mouse state after the game reads the mouse (for the wheel buttons). If a patch can't be applied, that feature just stays off; all are removed when the plugin unloads.\n\n" +
 		"CHAT\n" +
 		"/fc opens this window. /fc hud turns the HUD line on or off. /fc check says what the selected group holds and each gun's WeaponCore Shoot Mode (details in the game log).\n\n" +
 		"FILES\n" +
