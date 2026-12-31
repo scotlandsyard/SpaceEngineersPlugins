@@ -42,6 +42,9 @@ internal static class Notices
 	/// <summary>The leading SHEPHERD block couldn't be found; the reason is in the log.</summary>
 	public static string ShepherdNotRun() => Prefix + "not unloaded, see the Log view";
 
+	/// <summary>Settings found again after the grid was pasted back with new ids (see Store.Reattach).</summary>
+	public static string Restored(string grid) => Named("settings restored on ", grid);
+
 	/// <summary>A notification as the window's status line: without "Stockpile Manager: ", capitalised, pointing to the Log view.</summary>
 	public static string ForWindow(string notice)
 	{
@@ -54,7 +57,7 @@ internal static class Notices
 	public static List<string> Samples()
 	{
 		string longName = new string('W', 80);
-		return new List<string> { NotYourGrid(), NoShipDocked(), Unloading(longName), Sorting(longName), ShepherdUnloading(), ShepherdRanAll(9999), ShepherdPanelHint(), ShepherdNotRun() };
+		return new List<string> { NotYourGrid(), NoShipDocked(), Unloading(longName), Sorting(longName), ShepherdUnloading(), ShepherdRanAll(9999), ShepherdPanelHint(), ShepherdNotRun(), Restored(longName) };
 	}
 
 	/// <summary>Shows a notification. Anything over the limit is cut (and logged whole), though the builders above never make one.</summary>

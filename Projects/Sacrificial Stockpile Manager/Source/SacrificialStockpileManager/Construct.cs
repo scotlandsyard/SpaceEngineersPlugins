@@ -141,6 +141,9 @@ internal class Construct
 	/// <summary>The grids of the construct when it was last discovered, to notice docking, undocking and merging.</summary>
 	public string GridSignature;
 
+	/// <summary>Set when the grids change: the next refresh looks for settings left by an earlier copy of these grids (see Store.Reattach).</summary>
+	public bool ReattachPending = true;
+
 	// For the chat lines (Shared/Personality.cs), which comment on changes, not on states.
 
 	/// <summary>Items sent into storage since the running Sort now or unload started.</summary>
@@ -396,6 +399,13 @@ internal class Construct
 		Dictionary<long, long> unitOfGrid = new Dictionary<long, long>();
 		Units = new Dictionary<long, List<long>>();
 		CoreUnit = UnitOf(MainGrid, unitOfGrid);
+		if (ReattachPending)
+		{
+			// After a paste with new ids (!fixship, a blueprint) the settings are still on the old ids.
+			ReattachPending = false;
+			Store.Reattach(this, found);
+		}
+		bool placesChanged = false;
 		// Settings come from the grid's own grids only; a docked ship's settings stay with the ship.
 		GridRules gridRules = Store.GridRules(Key, Units[CoreUnit]);
 		long me = MyAPIGateway.Session?.Player?.IdentityId ?? 0;
@@ -421,6 +431,7 @@ internal class Construct
 			{
 				live.AssemblerMode = TimShared.AssemblerModes.Get(block);
 			}
+			placesChanged |= Store.NotePlace(block, live.Rules, live.Surfaces > 0);
 			live.Role = Resolve(live.Kind, live.Rules, live.Docked, live.NotYours);
 			live.Limits = live.Rules?.Limits.ToList() ?? new List<ItemLimit>();
 			// Type limits come from the block's own ship or station: a docked ship's from its own settings, filled
@@ -447,6 +458,10 @@ internal class Construct
 			blocks.Add(live);
 			snapshots.Add(Snap(live));
 			gridIds.Add(block.CubeGrid.EntityId);
+		}
+		if (placesChanged)
+		{
+			Store.SaveSettings();
 		}
 		Blocks = blocks;
 		Shepherd = ShepherdLink.Find(this, SsmSession.Now);

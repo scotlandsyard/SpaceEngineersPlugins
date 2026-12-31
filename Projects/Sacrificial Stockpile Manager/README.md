@@ -159,6 +159,12 @@ Overview, Ores, Ingots, Components, Ammo, Tools & bottles, All items, Containers
 
 Everything is stored on your computer in the plugin's local storage, one pair of files per world (`SacrificialStockpileManager_<world>_Settings.xml` and `..._Grids.xml`, keyed by the world's name). None of your settings are written to Custom Data or block names, so other players don't see them. The one exception is the shared assembler mode (see Assembler modes), which is written to the Custom Data of assemblers you own, and which BaR Maid reads and writes as well. The other is Export setup to SHEPHERD, which only writes block names and a SHEPHERD block's Custom Data when you press it. LCD text is visible to everyone.
 
+**Pasted grids.** A grid pasted back by an admin (`!fixship`) or from a blueprint gets new ids. Settings remember each block's grid name, position and type, so the next time the pasted grid is loaded they're copied back onto the blocks in the same places, with a "settings restored" note and a line in the Log. That only happens when most of them find their block, only onto a grid with no block settings of its own yet, and the earlier copy keeps its settings in case it still exists out of range. Grids saved before this was added are matched by their blocks' names and types. A new grid built from a blueprint of a grid you set up, under the same name, gets its settings the same way.
+
+**Copy settings / Paste settings** (Overview rows) save one grid's settings to `SacrificialStockpileManager_Copied_settings.xml` and put them on a grid built from the same blueprint, in any world: each block's settings go to the block in the same place, the grid settings replace that grid's. Paste asks first.
+
+**Backups.** Once a day, on loading a world, its settings file is backed up: `..._Settings.backup1.xml` (newest) to `backup5`. To go back to one, close the game and copy it over `..._Settings.xml`.
+
 ## Multiplayer
 
 Everything runs on your client. Nothing is needed on the server.

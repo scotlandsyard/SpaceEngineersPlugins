@@ -515,8 +515,9 @@ public class SsmSession : MySessionComponentBase
 				continue;
 			}
 			// Named after and keyed by a station if there is one (so a ship docked to a station is the docked one, and
-			// "unload docked ships" always goes ship to station), else the biggest grid. Stable from pass to pass.
-			IMyCubeGrid main = grids.OrderByDescending(g => g.IsStatic).ThenByDescending(g => ((MyCubeGrid)g).BlocksCount).ThenBy(g => g.EntityId).First();
+			// "unload docked ships" always goes ship to station), else the biggest grid. Among stations, one that
+			// already has settings leads, so connecting a bigger station doesn't hide them. Stable from pass to pass.
+			IMyCubeGrid main = grids.OrderByDescending(g => g.IsStatic).ThenByDescending(g => g.IsStatic && Store.HasOwnGridRules(g.EntityId)).ThenByDescending(g => ((MyCubeGrid)g).BlocksCount).ThenBy(g => g.EntityId).First();
 			if (!_constructs.TryGetValue(entry.Key, out Construct construct))
 			{
 				construct = new Construct { Terminal = entry.Key };
@@ -548,6 +549,7 @@ public class SsmSession : MySessionComponentBase
 					StockEngine.ForgetConnections();
 				}
 				construct.GridSignature = signature;
+				construct.ReattachPending = true;
 				construct.ReachChecked = double.MinValue;
 			}
 		}

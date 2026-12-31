@@ -114,6 +114,9 @@ public class BlockRules
 	/// <summary>Fill priority for storage: among blocks that accept an item equally well, a higher number fills first.</summary>
 	public int Priority;
 
+	/// <summary>Where the block was when last seen, so the rules find it again after the grid is pasted back with new ids.</summary>
+	public BlockPlace Place;
+
 	public bool IsEmpty => Role == BlockRole.Auto && Accept.Count == 0 && Limits.Count == 0 && Priority == 0 && (Bill == null || Bill.Count == 0);
 
 	public ItemLimit Limit(string item)
@@ -146,6 +149,9 @@ public class DisplayRule
 
 	/// <summary>Key of the grid whose data is shown; 0 = the grid the display is on.</summary>
 	public long SourceGrid;
+
+	/// <summary>Where the block was when last seen (see <see cref="BlockRules.Place"/>).</summary>
+	public BlockPlace Place;
 }
 
 /// <summary>Settings for a whole ship or station, keyed by the entity id of one of its grids.</summary>
@@ -240,6 +246,9 @@ public class SettingsFile
 
 	/// <summary>Assemblers the plugin switched to disassembly, so it can switch them back (and only those) when done.</summary>
 	public List<long> Disassemblers = new List<long>();
+
+	/// <summary>The day (yyyy-MM-dd) the last daily backup of this file was made; see Store.Backup.</summary>
+	public string BackupDay;
 }
 
 /// <summary>
@@ -438,4 +447,41 @@ public class PreferencesFile
 public class GridsFile
 {
 	public List<GridSnapshot> Grids = new List<GridSnapshot>();
+}
+
+/// <summary>
+/// Where a block with settings was: its grid (id and name), its position in the grid and its block type. A grid
+/// pasted back (an admin's !fixship, a blueprint) gets new ids but keeps its name and block positions, so this lets
+/// the settings find their blocks again (see Store.Reattach).
+/// </summary>
+public class BlockPlace
+{
+	public long GridId;
+
+	public string GridName;
+
+	public int X;
+
+	public int Y;
+
+	public int Z;
+
+	/// <summary>The block's definition id, e.g. MyObjectBuilder_CargoContainer/LargeBlockLargeContainer.</summary>
+	public string Type;
+
+	public bool Same(BlockPlace other) => other != null && other.GridId == GridId && other.GridName == GridName && other.X == X && other.Y == Y && other.Z == Z && other.Type == Type;
+}
+
+/// <summary>One grid's settings copied with Copy settings, to put on the same or another grid with Paste settings.</summary>
+public class SettingsCopy
+{
+	public string GridName;
+
+	public DateTime SavedUtc;
+
+	public GridRules Grid;
+
+	public List<BlockRules> Blocks = new List<BlockRules>();
+
+	public List<DisplayRule> Displays = new List<DisplayRule>();
 }

@@ -12,7 +12,7 @@ namespace SacrificialStockpileManager;
 /// Keeps the player's settings and the last-seen grid snapshots in the plugin's local storage, one pair of
 /// files per world. Nothing is written to blocks, so settings are private to this player.
 /// </summary>
-internal static class Store
+internal static partial class Store
 {
 	private const string FilePrefix = "SacrificialStockpileManager_";
 
@@ -53,7 +53,8 @@ internal static class Store
 		Chattiness = preferences != null && Enum.TryParse(preferences.Personality, true, out TimShared.Personality.Chattiness level) ? level : TimShared.Personality.Chattiness.Normal;
 		DisplayName = preferences?.DisplayName ?? "";
 		s_world = WorldName();
-		s_settings = Read<SettingsFile>(SettingsFileName()) ?? new SettingsFile();
+		SettingsFile loaded = Read<SettingsFile>(SettingsFileName());
+		s_settings = loaded ?? new SettingsFile();
 		s_settings.Blocks ??= new List<BlockRules>();
 		s_settings.Grids ??= new List<GridRules>();
 		s_settings.Displays ??= new List<DisplayRule>();
@@ -107,6 +108,10 @@ internal static class Store
 		if (upgraded && s_settings.Grids.Count > 0)
 		{
 			SaveSettings();
+		}
+		if (loaded != null)
+		{
+			Backup();
 		}
 	}
 

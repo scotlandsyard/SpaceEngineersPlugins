@@ -242,6 +242,8 @@ public partial class SsmScreen
 		int notYours = grid.Blocks.Count(b => b.NotYours);
 		rows.Add(Row("set:shared", shared ? WarningColor : (Color?)null, "Blocks shared with me", shared ? "Included: faction-shared, shared-with-all and unowned blocks are managed too" : notYours > 0 ? $"Left alone: only your own blocks are touched ({notYours} aren't yours)" : "Left alone: only your own blocks are touched"));
 		rows.Add(Row("set:name", null, "Chat name (all grids)", $"{TimShared.Personality.DisplayName}  (type /ssm name <name> in chat)"));
+		rows.Add(Row("set:copy", null, "Copy settings", "Double-click: save this grid's settings to a file, to paste onto a copy built from the same blueprint"));
+		rows.Add(Row("set:paste", null, "Paste settings", "Double-click: put the last copied settings on the blocks in the same places here (asks first)"));
 		ShepherdRows(rows, live?.Shepherd, rules, grid.DockedTo != null);
 
 		Vector3D player = MyAPIGateway.Session?.Player?.GetPosition() ?? Vector3D.Zero;
@@ -409,6 +411,16 @@ public partial class SsmScreen
 		GridSnapshot grid = Grid;
 		if (grid == null)
 		{
+			return;
+		}
+		if (setting == "copy")
+		{
+			CopyGridSettings();
+			return;
+		}
+		if (setting == "paste")
+		{
+			PasteGridSettings();
 			return;
 		}
 		if (setting == "shep:export")
