@@ -40,4 +40,4 @@ Newest first.
 | 2026-11-11 | 1.0.1 (e71fe20) | Legacy, Interim, SP | 12/12 | Tester pre-release |
 | 2026-11-10 | 1.0.1 working tree | Legacy, Interim, SP | Hush tests pass (T3 to T5 added); 99/100 across all plugins, the one fail in another plugin | |
 | 2026-11-09 | 1.0.0 | Legacy, SP | Pass: a muted speaker is still muted after reload | T1, T2 |
-| 2026-11-01 | 1.0.0 | Tester, SP | Silent blocks (lights) listed | Fixed in 1.0.1 (D-5) |
+| 2026-11-10 | 1.0.0 | Tester | Silent blocks (lights) listed | Fixed in 1.0.1 (D-5) |
