@@ -127,15 +127,20 @@ public class FireControlScreen : MyGuiScreenBase
 		AddMain(seated);
 		AddMain(new MyGuiControlLabel(new Vector2(-0.27f, lookRow + 0.05f), null, "Also while seated (turns the ship)", null, 0.8f, "White", MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER));
 
-		MyGuiControlCheckbox roll = new MyGuiControlCheckbox(new Vector2(0.17f, lookRow + 0.05f), null, null, Settings.LookRoll, MyGuiControlCheckboxStyleEnum.Default, MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
-		roll.IsCheckedChanged = box =>
+		MyGuiControlCombobox roll = new MyGuiControlCombobox(new Vector2(0.17f, lookRow + 0.05f), new Vector2(0.2f, 0.04f), originAlign: MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
+		roll.AddItem(0, "Roll: off", sort: false);
+		roll.AddItem(1, "Roll: twist", sort: false);
+		roll.AddItem(2, "Roll: left/right", sort: false);
+		roll.SelectItemByKey(!Settings.LookRoll ? 0 : Settings.LookSwapRoll ? 2 : 1, sendEvent: false);
+		roll.SetToolTip("Which stick move rolls the ship (or your jetpack), as Q and E do. Twist: twisting rolls, left/right turns. Left/right: tilting left/right rolls, twisting turns. Works wherever stick look does.");
+		roll.ItemSelected += () =>
 		{
-			Settings.LookRoll = box.IsChecked;
+			long key = roll.GetSelectedKey();
+			Settings.LookRoll = key != 0;
+			Settings.LookSwapRoll = key == 2;
 			Settings.Save();
 		};
-		roll.SetToolTip("Twisting the stick rolls the ship (or your jetpack) as Q and E do; twist right rolls right. Works wherever stick look does.");
 		AddMain(roll);
-		AddMain(new MyGuiControlLabel(new Vector2(0.21f, lookRow + 0.05f), null, "Twist rolls (Q/E)", null, 0.8f, "White", MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER));
 		_status = new MyGuiControlLabel(new Vector2(-0.31f, below + 0.15f), null, "", null, 0.75f, "Blue", MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
 		AddMain(_status);
 		_selection = new MyGuiControlLabel(new Vector2(-0.31f, below + 0.19f), null, "", null, 0.75f, "Blue", MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
@@ -288,7 +293,7 @@ public class FireControlScreen : MyGuiScreenBase
 		"- Fixed: their targeting (grids, projectiles, characters, meteors) is switched off, so after a few seconds they rest at their home position and Fire fires them along it. Home is relative to how the turret is mounted; turrets WeaponCore doesn't run have their target switches and idle rotation turned off and are turned straight out from their mount. WeaponCore weapons that need a target to fire won't fire in this mode unless you turn on their own Override switch in the terminal; Fire Control leaves that switch alone.\n" +
 		"Switching sends the same setting changes you would make by hand in the terminal, a few per tick. Fire Control remembers what each turret had and puts it back when the group goes back to Turret AI, so change turret settings by hand only in Turret AI mode. The HUD line shows the mode.\n\n" +
 		"STICK LOOK\n" +
-		"Tick Stick looks around like the mouse and the flight stick does what moving the mouse does: on foot it turns your view; with Also while seated it turns the ship from a cockpit (hold free look to turn the view instead). With Twist rolls, twisting the stick rolls the ship or your jetpack as Q and E do. The slider sets the speed; Invert up/down makes pushing forward look up. If the game's own joystick setup also uses the stick, both add up: switch one off.\n\n" +
+		"Tick Stick looks around like the mouse and the flight stick does what moving the mouse does: on foot it turns your view; with Also while seated it turns the ship from a cockpit (hold free look to turn the view instead). The Roll list picks what rolls the ship or your jetpack as Q and E do: twisting the stick (left/right turns), or tilting it left/right (twisting turns), or nothing. The slider sets the speed; Invert up/down makes pushing forward look up. If the game's own joystick setup also uses the stick, both add up: switch one off.\n\n" +
 		"HUD LINE\n" +
 		"While seated, a line at the bottom left of the screen (above the game's status panel) shows the group or gun selected and whether it's firing (red while firing). Turn it off here or with /fc hud; changes of selection still show for a moment. Move HUD line closes this window and lets you place it with the mouse; it hides with the game's HUD.\n\n" +
 		"WHAT IT DOES AND DOESN'T DO\n" +

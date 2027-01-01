@@ -48,6 +48,9 @@ internal static class Settings
 	/// <summary>Stick look: twisting the stick rolls, as Q and E do.</summary>
 	public static bool LookRoll = true;
 
+	/// <summary>Stick look: tilting left/right rolls and twisting turns, instead of the other way round.</summary>
+	public static bool LookSwapRoll;
+
 	/// <summary>Top-left corner of the HUD line in GUI coordinates (0-1 is the 4:3 middle of the screen; wide screens reach past it). Default: bottom left, above the game's status panel.</summary>
 	public static float HudX = 0.02f;
 
@@ -144,6 +147,10 @@ internal static class Settings
 			{
 				LookRoll = roll;
 			}
+			if (values.TryGetValue("LookSwapRoll", out string lsw) && bool.TryParse(lsw, out bool swap))
+			{
+				LookSwapRoll = swap;
+			}
 			if (values.TryGetValue("LookInvert", out string li) && bool.TryParse(li, out bool inv))
 			{
 				LookInvert = inv;
@@ -183,6 +190,7 @@ internal static class Settings
 				writer.WriteLine("LookInvert=" + LookInvert);
 				writer.WriteLine("LookSeated=" + LookSeated);
 				writer.WriteLine("LookRoll=" + LookRoll);
+				writer.WriteLine("LookSwapRoll=" + LookSwapRoll);
 				writer.WriteLine("HudX=" + HudX.ToString(System.Globalization.CultureInfo.InvariantCulture));
 				writer.WriteLine("HudY=" + HudY.ToString(System.Globalization.CultureInfo.InvariantCulture));
 			}

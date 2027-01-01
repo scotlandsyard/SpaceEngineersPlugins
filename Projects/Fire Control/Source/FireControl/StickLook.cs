@@ -94,11 +94,15 @@ internal static class StickLook
 			Stop();
 			return;
 		}
-		s_x = Curve(x) * Settings.LookSpeed;
+		// Swapped: tilting left/right rolls and twisting turns.
+		bool swap = Settings.LookRoll && Settings.LookSwapRoll;
+		float turn = swap ? Curve(twist, TwistDeadZone) : Curve(x);
+		float rollAxis = swap ? Curve(x) : Curve(twist, TwistDeadZone);
+		s_x = turn * Settings.LookSpeed;
 		// Mouse down looks down. By default pushing the stick forward looks down too, as when flying.
 		s_y = -Curve(y) * Settings.LookSpeed * (Settings.LookInvert ? -1f : 1f);
-		// Twist right rolls right (E), at most as hard as holding the key.
-		s_roll = Settings.LookRoll ? Curve(twist, TwistDeadZone) : 0f;
+		// Right rolls right (E), at most as hard as holding the key.
+		s_roll = Settings.LookRoll ? rollAxis : 0f;
 	}
 
 	/// <summary>Dead zone in the middle, then a gentle curve so small moves aim finely.</summary>
