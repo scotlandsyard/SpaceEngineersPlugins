@@ -552,6 +552,10 @@ internal static class Mutes
 					{
 						DisplayName = value;
 					}
+					else if (key == "MutePowerWarnings" && bool.TryParse(value, out bool mutePower))
+					{
+						PowerWarnings.Enabled = mutePower;
+					}
 				}
 			}
 		}
@@ -575,6 +579,7 @@ internal static class Mutes
 			writer.WriteLine("# Hush: block types muted in every world, and the chat settings.");
 			writer.WriteLine($"Personality={Chattiness}");
 			writer.WriteLine($"DisplayName={DisplayName}");
+			writer.WriteLine($"MutePowerWarnings={PowerWarnings.Enabled}");
 			foreach (MyObjectBuilderType type in types)
 			{
 				writer.WriteLine($"Type={type}");

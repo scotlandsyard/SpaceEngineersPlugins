@@ -154,6 +154,15 @@ public class HushScreen : MyGuiScreenBase
 			Refresh(false);
 		};
 		AddMain(find);
+		// Bottom row, left: the false power-warning mute (PowerWarnings), saved for every world.
+		MyGuiControlCheckbox powerBox = new MyGuiControlCheckbox(new Vector2(-0.42f, 0.375f), null, "Mutes the cockpit's power low warnings while your grid runs on hydrogen engines with fuel (the game leaves those engines out of its time left). Other warnings stay.", PowerWarnings.Enabled, MyGuiControlCheckboxStyleEnum.Default, MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER);
+		powerBox.IsCheckedChanged += box =>
+		{
+			PowerWarnings.Enabled = box.IsChecked;
+			Mutes.SaveSettings();
+		};
+		AddMain(powerBox);
+		AddMain(new MyGuiControlLabel(new Vector2(-0.38f, 0.375f), null, "Mute false power warnings (hydrogen engines)", null, 0.8f, "Blue", MyGuiDrawAlignEnum.HORISONTAL_LEFT_AND_VERTICAL_CENTER));
 		// Help / Back share the bottom-right spot, like the other plugins. Esc closes the window.
 		AddButton(0.315f, 0.375f, "Help", () => SetHelp(true));
 
@@ -581,8 +590,10 @@ public class HushScreen : MyGuiScreenBase
 		"Select a row and press Mute / Unmute, or double-click it. The Muted column says Muted for a block you muted, and By type when its whole type is muted everywhere. Mute Type on Grid mutes every listed block of the selected block's type on this grid; Unmute Type on Grid undoes that. Unmute Grid unmutes every block on this grid. Voice chat and character sounds (breathing, suffocation) are never muted, even for someone seated in a muted cockpit. Blocks added later aren't muted by these buttons: mute them too, or use Types everywhere. Click a column header to sort. Refresh reads the grids again. Find shortens either list as you type; while it's in use, the Type and Grid buttons only change the blocks it shows.\n\n" +
 		"TYPES EVERYWHERE\n" +
 		"Every block type with a sound in the game and your mods (weapons by their shot sound), plus any type heard on your own grids since the world loaded. Muting a type silences it on every grid, other players' included, in every world. Sound is the sound that type plays. On your grids is how many of that type are on the grids the Blocks view lists.\n\n" +
+		"POWER WARNINGS\n" +
+		"Mute false power warnings (bottom left, on by default) stops the cockpit's ship or station power low warnings while your grid, or anything docked to it, has a working hydrogen engine with fuel. Modded engines that burn another gas count too. The game leaves hydrogen engines out of its power time left: it counts only batteries and reactors, so a grid running on engines can show minutes left and warn every time you sit down, while the engines have hours of fuel. Suit warnings, health, oxygen and the warnings on grids with no running engine stay as they are. Untick it to get the game's warnings back. Only your PC's HUD changes.\n\n" +
 		"HOW IT'S SAVED\n" +
-		"Block mutes are kept for each world in Hush_Mutes_<world>.txt, and type mutes for every world in Hush_Settings.txt, both in %AppData%\\SpaceEngineers\\Storage\\Hush. A block is remembered by its grid and its place on the grid, so a mute survives a reload but not the block being rebuilt or the grid being pasted again. In single player, mutes on grids that no longer exist are forgotten when you open this window.\n\n" +
+		"Block mutes are kept for each world in Hush_Mutes_<world>.txt, and type mutes for every world in Hush_Settings.txt (with the power warning setting), both in %AppData%\\SpaceEngineers\\Storage\\Hush. A block is remembered by its grid and its place on the grid, so a mute survives a reload but not the block being rebuilt or the grid being pasted again. In single player, mutes on grids that no longer exist are forgotten when you open this window.\n\n" +
 		"COMMANDS\n" +
 		"/hush opens this window. /hush chat off, quiet, normal or chatty sets how much Hush talks, like the Chat dropdown. /hush name and a name changes what Hush's chat lines show under; /hush name on its own puts Hush back. /tim opens whichever of our plugin windows you used last, and the list at the top left of this window switches to another of our plugins. The terminal (K or I) has a Toolbox tab that lists our loaded plugins, each with an Open button. Esc closes the window.\n\n" +
 		"CHAT\n" +

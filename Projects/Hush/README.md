@@ -18,6 +18,9 @@ Type `/hush` in chat (or pick Hush in the plugin list at the top left of another
 **Types everywhere**
 - Every block type with a sound in the game and your mods (weapons by their shot sound), plus any type heard on your own grids since the world loaded. A muted type is silent on every grid, other players' included, in every world. The **Sound** column names the sound that type plays.
 
+**False power warnings**
+- **Mute false power warnings** (bottom left of the window, on by default) stops the cockpit's ship or station power low warnings while your grid, or anything docked to it, has a working hydrogen engine with fuel (modded engines burning another gas count too). The game leaves hydrogen engines out of its power time left, counting only batteries and reactors, so a grid running on engines can show minutes left and warn every time you sit down while the engines have hours of fuel. Suit, health and oxygen warnings, and the warnings on grids with no running engine, stay as they are.
+
 **Chat**
 - Hush has a voice in our plugins' shared chat: a soft-spoken librarian, the quietest of them. The **Chat** dropdown at the top right of the window (or `/hush chat off|quiet|normal|chatty`) sets how much it talks; `/hush name <name>` renames it in chat, `/hush name` on its own puts it back. Only you see the lines.
 
@@ -26,7 +29,7 @@ Type `/hush` in chat (or pick Hush in the plugin list at the top left of another
 | File (in `%AppData%\SpaceEngineers\Storage\Hush`) | What |
 |---|---|
 | `Hush_Mutes_<world>.txt` | Block mutes for that world: grid ID and the block's place on the grid |
-| `Hush_Settings.txt` | Type mutes and chat settings, for every world |
+| `Hush_Settings.txt` | Type mutes, chat settings and the power warning setting, for every world |
 
 A block mute survives a reload, but not the block being rebuilt or the grid being pasted again. In single player, mutes on grids that no longer exist are forgotten when you open the window.
 
@@ -38,9 +41,10 @@ None. Hush adds no toolbar actions, sends no requests, writes no Custom Data and
 
 Every block sound in Space Engineers is played through a 3D sound emitter. Hush patches the emitter (with Harmony, which Pulsar provides) so a sound from a muted block is skipped, including when the game restarts a looping sound. Unmuting lets the block's sound come back on its own.
 
-The Harmony patches, all on `MyEntity3DSoundEmitter` and all removed when the game unloads the plugin:
-- a postfix on its constructor, to keep a list of emitters, so a mute can stop a sound that's already playing;
-- a prefix on `PlaySoundInternal`, which every play path ends in, that skips the sound when the emitter belongs to a muted block. If the check ever fails, the sound plays.
+The Harmony patches, all removed when the game unloads the plugin:
+- a postfix on the `MyEntity3DSoundEmitter` constructor, to keep a list of emitters, so a mute can stop a sound that's already playing;
+- a prefix on `PlaySoundInternal` of `MyEntity3DSoundEmitter`, which every play path ends in, that skips the sound when the emitter belongs to a muted block. If the check ever fails, the sound plays.
+- prefixes on the game's three cockpit power warning checks (`MyHudWarnings` EnergyLow, EnergyCrit and EnergyNo) that report no warning while the mute is on and the seated grid has a running hydrogen engine. If the check fails, the game's warning shows as usual.
 
 Voice chat and character sounds (breathing, suffocation, mag boots) are never muted, even for a player seated in a muted cockpit.
 

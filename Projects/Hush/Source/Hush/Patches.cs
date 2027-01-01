@@ -48,6 +48,10 @@ internal static class Patches
 			MyLog.Default.WriteLineAndConsole($"[Hush] Could not patch the sound emitter, muting won't work: {ex}");
 			Remove();
 		}
+		if (s_harmony != null)
+		{
+			PowerWarnings.Apply(s_harmony);
+		}
 	}
 
 	public static void Remove()

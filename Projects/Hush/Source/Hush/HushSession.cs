@@ -71,6 +71,7 @@ public class HushSession : MySessionComponentBase
 			MyLog.Default.WriteLineAndConsole($"[Hush] Unload: {ex}");
 		}
 		Mutes.UnloadWorld();
+		PowerWarnings.Reset();
 	}
 
 	private void OnMessageEntered(string messageText, ref bool sendToOthers)
